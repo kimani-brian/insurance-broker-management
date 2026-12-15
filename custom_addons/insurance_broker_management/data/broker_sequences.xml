@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="seq_broker_insured_item" model="ir.sequence">
+        <field name="name">Broker Insured Item</field>
+        <field name="code">broker.insured.item</field>
+        <field name="prefix">ITEMS</field>
+        <field name="padding">4</field>
+        <field name="number_next">1</field>
+        <field name="number_increment">1</field>
+    </record>
+    <record id="seq_broker_policy_proposal" model="ir.sequence">
+        <field name="name">Broker Policy Proposal</field>
+        <field name="code">broker.policy.proposal</field>
+        <field name="padding">2</field>
+        <field name="number_next">1</field>
+        <field name="number_increment">1</field>
+    </record>
+    <record id="seq_broker_policy_terms" model="ir.sequence">
+        <field name="name">Broker Policy Terms</field>
+        <field name="code">broker.policy.terms</field>
+        <field name="padding">7</field>
+        <field name="number_next">1</field>
+        <field name="number_increment">1</field>
+    </record>
+    <record id="seq_broker_transaction_draft" model="ir.sequence">
+        <field name="name">Broker Transaction Draft</field>
+        <field name="code">broker.transaction.draft</field>
+        <field name="prefix">DFT</field>
+        <field name="padding">4</field>
+        <field name="number_next">1</field>
+        <field name="number_increment">1</field>
+    </record>
+    <record id="seq_broker_receipt" model="ir.sequence">
+        <field name="name">Broker Receipt</field>
+        <field name="code">broker.receipt</field>
+        <field name="prefix">RE</field>
+        <field name="padding">4</field>
+        <field name="number_next">1</field>
+        <field name="number_increment">1</field>
+    </record>
+    <record id="seq_broker_payment" model="ir.sequence">
+        <field name="name">Broker Payment</field>
+        <field name="code">broker.payment</field>
+        <field name="prefix">PA</field>
+        <field name="padding">4</field>
+        <field name="number_next">1</field>
+        <field name="number_increment">1</field>
+    </record>
+    <record id="seq_broker_remittance" model="ir.sequence">
+        <field name="name">Broker Remittance Schedule</field>
+        <field name="code">broker.remittance</field>
+        <field name="prefix">REM</field>
+        <field name="padding">4</field>
+        <field name="number_next">1</field>
+        <field name="number_increment">1</field>
+    </record>
+    <record id="seq_broker_family_member" model="ir.sequence">
+        <field name="name">Broker Family Member</field>
+        <field name="code">broker.family.member</field>
+        <field name="prefix">ME</field>
+        <field name="padding">2</field>
+        <field name="number_next">1</field>
+        <field name="number_increment">1</field>
+    </record>
+    <record id="seq_broker_insurer_code" model="ir.sequence">
+        <field name="name">Broker Insurer Code</field>
+        <field name="code">broker.insurer.code</field>
+        <field name="prefix">CR-</field>
+        <field name="padding">4</field>
+        <field name="number_next">1</field>
+    </record>
+    <record id="seq_broker_dms_file" model="ir.sequence">
+        <field name="name">Broker DMS File</field>
+        <field name="code">broker.dms.file</field>
+        <field name="prefix">EF</field>
+        <field name="padding">4</field>
+        <field name="number_next">1</field>
+    </record>
+    <record id="seq_broker_dn_debit" model="ir.sequence">
+        <field name="name">Debit Notes (global counter)</field>
+        <field name="code">broker.dn.debit</field>
+        <field name="padding">0</field>
+        <field name="number_next">1</field>
+    </record>
+    <record id="seq_broker_dn_credit" model="ir.sequence">
+        <field name="name">Credit Notes (global counter)</field>
+        <field name="code">broker.dn.credit</field>
+        <field name="padding">0</field>
+        <field name="number_next">1</field>
+    </record>
+    <record id="seq_broker_family_dependant" model="ir.sequence">
+        <field name="name">Broker Family Dependant</field>
+        <field name="code">broker.family.dependant</field>
+        <field name="prefix">FM</field>
+        <field name="padding">2</field>
+        <field name="number_next">1</field>
+    </record>
+</odoo>

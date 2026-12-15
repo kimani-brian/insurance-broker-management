@@ -1,0 +1,483 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- ===== Receipts ===== -->
+    <record id="view_broker_receipt_tree" model="ir.ui.view">
+        <field name="name">broker.receipt.tree</field>
+        <field name="model">broker.receipt</field>
+        <field name="arch" type="xml">
+            <list string="Receipts">
+                <field name="name"/>
+                <field name="date"/>
+                <field name="receipt_type"/>
+                <field name="partner_id"/>
+                <field name="amount"/>
+                <field name="allocated_total"/>
+                <field name="unallocated"/>
+                <field name="state"/>
+                <field name="passed_by"/>
+                <field name="approved_by"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_broker_receipt_form" model="ir.ui.view">
+        <field name="name">broker.receipt.form</field>
+        <field name="model">broker.receipt</field>
+        <field name="arch" type="xml">
+            <form string="Receipt">
+                <header>
+                    <button name="action_mark_passed" type="object" string="Mark Passed" class="btn-primary" invisible="state != 'draft'"/>
+                    <button name="action_allocate" type="object" string="Allocate" invisible="state == 'cancelled'"/>
+                    <button name="action_preview" type="object" string="Preview"/>
+                    <button name="action_send_sms" type="object" string="Send SMS" invisible="state != 'approved'"/>
+                    <button name="action_email_receipt" type="object" string="Email Receipt" invisible="state != 'approved'"/>
+                    <button name="action_cancel" type="object" string="Cancel Receipt" invisible="state == 'cancelled'" confirm="Cancel this receipt?"/>
+                    <button name="action_approve" type="object" string="Approve Txn." class="btn-primary" invisible="state != 'passed'"/>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group string="Receipt Type">
+                            <field name="receipt_type" widget="radio"/>
+                        </group>
+                        <group string="Client Details">
+                            <field name="branch_id"/>
+                            <field name="partner_id"/>
+                            <field name="client_code"/>
+                            <field name="currency_id" groups="base.group_multi_currency"/>
+                            <field name="name" readonly="1"/>
+                        </group>
+                        <group string="Receipt Date And Description">
+                            <field name="date"/>
+                            <field name="narration"/>
+                        </group>
+                        <group string="Receipt Amount">
+                            <field name="amount"/>
+                            <field name="exch_rate"/>
+                            <field name="amount_words" readonly="1"/>
+                        </group>
+                        <group string="Receipt No. And Other References">
+                            <field name="payment_mode_id"/>
+                            <field name="mode_ref"/>
+                            <field name="institution"/>
+                        </group>
+                        <group string="General Ledger Account Details">
+                            <field name="journal_id" string="GL Account Name" options="{'no_create': True}"/>
+                        </group>
+                        <group string="Control">
+                            <field name="passed_by" readonly="1"/>
+                            <field name="approved_by" readonly="1"/>
+                            <field name="allocated_total" readonly="1"/>
+                            <field name="unallocated" readonly="1"/>
+                            <field name="payment_id" readonly="1"/>
+                            <field name="show_balance"/>
+                            <field name="show_allocation"/>
+                            <field name="client_balance" invisible="not show_balance"/>
+                        </group>
+                    </group>
+                    <group string="Receipt Allocation" invisible="not show_allocation">
+                        <field name="allocation_ids" nolabel="1">
+                            <list>
+                                <field name="move_id"/>
+                                <field name="ref_no"/>
+                                <field name="allocated_amount"/>
+                                <field name="reconciled"/>
+                            </list>
+                        </field>
+                    </group>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+    <record id="action_broker_receipt" model="ir.actions.act_window">
+        <field name="name">Receipts</field>
+        <field name="res_model">broker.receipt</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_broker_receipt_search"/>
+    </record>
+
+    <!-- ===== Allocate wizard ===== -->
+    <record id="view_broker_allocate_wizard_form" model="ir.ui.view">
+        <field name="name">broker.allocate.wizard.form</field>
+        <field name="model">broker.allocate.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Allocate">
+                <group>
+                    <group>
+                        <field name="receipt_id" readonly="1" invisible="not receipt_id"/>
+                        <field name="payment_id" readonly="1" invisible="not payment_id"/>
+                        <field name="partner_id" readonly="1"/>
+                    </group>
+                    <group>
+                        <field name="amount"/>
+                        <field name="total_allocated"/>
+                        <field name="remaining"/>
+                    </group>
+                </group>
+                <field name="line_ids" nolabel="1">
+                    <list editable="bottom" create="0">
+                        <field name="move_id" readonly="1"/>
+                        <field name="ref_no" readonly="1"/>
+                        <field name="move_date" readonly="1"/>
+                        <field name="open_amount" readonly="1"/>
+                        <field name="allocate_amount"/>
+                    </list>
+                </field>
+                <footer>
+                    <button name="action_apply" type="object" string="Allocate" class="btn-primary"/>
+                    <button special="cancel" string="Cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <!-- ===== Payments ===== -->
+    <record id="view_broker_payment_tree" model="ir.ui.view">
+        <field name="name">broker.payment.tree</field>
+        <field name="model">broker.payment</field>
+        <field name="arch" type="xml">
+            <list string="Payments">
+                <field name="name"/>
+                <field name="date"/>
+                <field name="payee_type"/>
+                <field name="partner_id"/>
+                <field name="amount"/>
+                <field name="state"/>
+                <field name="passed_by"/>
+                <field name="approved_by"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_broker_payment_form" model="ir.ui.view">
+        <field name="name">broker.payment.form</field>
+        <field name="model">broker.payment</field>
+        <field name="arch" type="xml">
+            <form string="Payment">
+                <header>
+                    <button name="action_mark_passed" type="object" string="Mark Passed" class="btn-primary" invisible="state != 'draft'"/>
+                    <button name="action_approve" type="object" string="Approve Txn." class="btn-primary" invisible="state != 'passed'"/>
+                    <button name="action_allocate" type="object" string="Allocate" invisible="state == 'cancelled'"/>
+                    <button name="action_print_voucher" type="object" string="Print Cheque / Voucher"/>
+                    <button name="action_cancel" type="object" string="Cancel" invisible="state == 'cancelled'" confirm="Cancel this payment?"/>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group string="Payment Type">
+                            <field name="payee_type" widget="radio"/>
+                        </group>
+                        <group string="Client Details">
+                            <field name="branch_id"/>
+                            <field name="partner_id"/>
+                            <field name="insurer_id"/>
+                            <field name="currency_id" groups="base.group_system"/>
+                            <field name="name" readonly="1"/>
+                        </group>
+                        <group string="Payment Date And Description">
+                            <field name="date"/>
+                            <field name="schedule_id" readonly="1"/>
+                            <field name="narration"/>
+                        </group>
+                        <group string="Payment Amount">
+                            <field name="amount"/>
+                            <field name="exch_rate"/>
+                            <field name="amount_words" readonly="1"/>
+                        </group>
+                        <group string="Payment No. And Other References">
+                            <field name="payment_mode_id"/>
+                            <field name="mode_ref"/>
+                            <field name="institution"/>
+                            <field name="payee_name"/>
+                            <field name="show_received_by"/>
+                        </group>
+                        <group string="General Ledger Account Details">
+                            <field name="journal_id" string="GL Account Name" required="payee_type != 'direct'" invisible="payee_type == 'direct'" options="{'no_create': True}"/>
+                        </group>
+                        <group string="Control">
+                            <field name="passed_by" readonly="1"/>
+                            <field name="approved_by" readonly="1"/>
+                            <field name="payment_id" readonly="1"/>
+                            <field name="move_id" readonly="1" invisible="payee_type != 'direct'"/>
+                        </group>
+                    </group>
+                    <group string="Insurer Receipt (direct payments)" invisible="payee_type != 'direct'">
+                        <field name="insurer_receipt_no"/>
+                        <field name="insurer_receipt_date"/>
+                    </group>
+                    <group string="Payment Allocation">
+                        <field name="allocation_ids" nolabel="1">
+                            <list>
+                                <field name="move_id"/>
+                                <field name="ref_no"/>
+                                <field name="allocated_amount"/>
+                                <field name="reconciled"/>
+                            </list>
+                        </field>
+                    </group>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+    <record id="action_broker_payment" model="ir.actions.act_window">
+        <field name="name">Payments</field>
+        <field name="res_model">broker.payment</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <!-- ===== Remittance ===== -->
+    <record id="view_broker_remittance_tree" model="ir.ui.view">
+        <field name="name">broker.remittance.schedule.tree</field>
+        <field name="model">broker.remittance.schedule</field>
+        <field name="arch" type="xml">
+            <list string="Remittance Schedules">
+                <field name="name"/>
+                <field name="insurer_id"/>
+                <field name="date"/>
+                <field name="total_paid"/>
+                <field name="total_commission"/>
+                <field name="total_remit"/>
+                <field name="state"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_broker_remittance_form" model="ir.ui.view">
+        <field name="name">broker.remittance.schedule.form</field>
+        <field name="model">broker.remittance.schedule</field>
+        <field name="arch" type="xml">
+            <form string="Remittance Schedule">
+                <header>
+                    <button name="action_load_lines" type="object" string="Load Paid Debit Notes" invisible="state != 'draft'"/>
+                    <button name="action_clear" type="object" string="Clear Schedule (Pay Insurer + Transfer Commission)"
+                            class="btn-primary" invisible="state != 'draft'"/>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <group>
+                        <field name="name" readonly="1"/>
+                        <field name="insurer_id"/>
+                        <field name="date"/>
+                        <field name="transfer_move_id" readonly="1"/>
+                    </group>
+                    <group>
+                        <field name="total_paid" readonly="1"/>
+                        <field name="total_commission" readonly="1"/>
+                        <field name="total_wht" readonly="1"/>
+                        <field name="total_remit" readonly="1"/>
+                    </group>
+                    <field name="line_ids" nolabel="1">
+                        <list>
+                            <field name="bill_id"/>
+                            <field name="client_id"/>
+                            <field name="paid_amount"/>
+                            <field name="commission_amount"/>
+                            <field name="wht_amount"/>
+                            <field name="remit_amount"/>
+                        </list>
+                    </field>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+    <record id="action_broker_remittance" model="ir.actions.act_window">
+        <field name="name">Premium Remittance</field>
+        <field name="res_model">broker.remittance.schedule</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <!-- ===== Commissions ===== -->
+    <record id="view_broker_commission_tree" model="ir.ui.view">
+        <field name="name">broker.commission.line.tree</field>
+        <field name="model">broker.commission.line</field>
+        <field name="arch" type="xml">
+            <list string="Booked Commissions">
+                <field name="transaction_id"/>
+                <field name="insurer_id"/>
+                <field name="premium_base"/>
+                <field name="rate_percent"/>
+                <field name="commission_amount"/>
+                <field name="wht_amount"/>
+                <field name="net_commission"/>
+                <field name="total_income"/>
+                <field name="state"/>
+                <field name="invoice_id"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_broker_commission_form" model="ir.ui.view">
+        <field name="name">broker.commission.line.form</field>
+        <field name="model">broker.commission.line</field>
+        <field name="arch" type="xml">
+            <form string="Commission Line">
+                <sheet>
+                    <group>
+                        <field name="transaction_id" readonly="1"/>
+                        <field name="policy_id" readonly="1"/>
+                        <field name="insurer_id" readonly="1"/>
+                        <field name="premium_base"/>
+                        <field name="rate_percent"/>
+                        <field name="commission_amount"/>
+                        <field name="wht_amount"/>
+                        <field name="net_commission"/>
+                        <field name="admin_fees"/>
+                        <field name="others"/>
+                        <field name="total_income" readonly="1"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="action_broker_commission" model="ir.actions.act_window">
+        <field name="name">Booked Business Commissions</field>
+        <field name="res_model">broker.commission.line</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <!-- ===== Payment Modes ===== -->
+    <record id="view_broker_payment_mode_tree" model="ir.ui.view">
+        <field name="name">broker.payment.mode.tree</field>
+        <field name="model">broker.payment.mode</field>
+        <field name="arch" type="xml">
+            <list string="Modes of Payments">
+                <field name="code"/>
+                <field name="name"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_broker_payment_mode_form" model="ir.ui.view">
+        <field name="name">broker.payment.mode.form</field>
+        <field name="model">broker.payment.mode</field>
+        <field name="arch" type="xml">
+            <form string="Mode of Payment">
+                <sheet>
+                    <group>
+                        <field name="code"/>
+                        <field name="name"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="action_broker_payment_mode" model="ir.actions.act_window">
+        <field name="name">Modes of Payments</field>
+        <field name="res_model">broker.payment.mode</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+
+    <!-- ===== Import Receipts (Excel) ===== -->
+    <record id="view_broker_receipt_import_form" model="ir.ui.view">
+        <field name="name">broker.receipt.import.wizard.form</field>
+        <field name="model">broker.receipt.import.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Import Receipts from Ms.Excel">
+                <group>
+                    <field name="file"/>
+                    <field name="filename"/>
+                    <field name="receipt_type"/>
+                </group>
+                <group string="Expected columns">
+                    <div>
+                        date | client code/name | amount | payment mode | ref (M-Pesa code) | narration | institution
+                    </div>
+                </group>
+                <field name="result_text" readonly="1" invisible="not result_text"/>
+                <footer>
+                    <button name="action_import" type="object" string="Import" class="btn-primary"/>
+                    <button special="cancel" string="Close"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+    <record id="action_broker_receipt_import" model="ir.actions.act_window">
+        <field name="name">Import Receipts from Ms.Excel</field>
+        <field name="res_model">broker.receipt.import.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+    <!-- ===== Commission Invoice wizard ===== -->
+    <record id="view_broker_commission_invoice_wizard_form" model="ir.ui.view">
+        <field name="name">broker.commission.invoice.wizard.form</field>
+        <field name="model">broker.commission.invoice.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Commission Invoice">
+                <group>
+                    <field name="insurer_id"/>
+                    <field name="date_from"/>
+                    <field name="date_to"/>
+                </group>
+                <footer>
+                    <button name="action_create_invoice" type="object" string="Create Commission Invoice" class="btn-primary"/>
+                    <button special="cancel" string="Close"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+    <record id="action_broker_commission_invoice" model="ir.actions.act_window">
+        <field name="name">Commission Invoice</field>
+        <field name="res_model">broker.commission.invoice.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+    <!-- ===== Broker settings (in Settings) ===== -->
+    <record id="view_res_config_settings_broker" model="ir.ui.view">
+        <field name="name">res.config.settings.broker</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="base.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//form" position="inside">
+                <app string="Insurance Broker" name="insurance_broker_management" groups="insurance_broker_management.group_broker_manager">
+                    <block title="Statutory Charges (Kenya)">
+                        <setting string="Training Levy %" help="On basic premium, rounded to whole KES.">
+                            <field name="broker_training_levy_rate"/>
+                        </setting>
+                        <setting string="P.H.C.F. %" help="Policyholders Compensation Fund, on basic premium.">
+                            <field name="broker_phcf_rate"/>
+                        </setting>
+                        <setting string="Stamp Duty" help="Fixed amount charged on new business.">
+                            <field name="broker_stamp_duty"/>
+                        </setting>
+                        <setting string="Commission WHT %" help="Withholding tax on commission.">
+                            <field name="broker_wht_rate"/>
+                        </setting>
+                        <setting string="Remit WHT with premium"
+                                 help="Insurer withholds tax on retained commission: broker remits net premium + the withheld tax.">
+                            <field name="broker_wht_remit"/>
+                        </setting>
+                    </block>
+                    <block title="Accounting Set-up">
+                        <setting string="Premium bank journal" help="Statutory premium account.">
+                            <field name="broker_premium_journal_id"/>
+                        </setting>
+                        <setting string="Main bank journal" help="Operations/commission account.">
+                            <field name="broker_main_journal_id"/>
+                        </setting>
+                        <setting string="Premiums clearing account" help="Pass-through liability for client premium.">
+                            <field name="broker_clearing_account_id"/>
+                        </setting>
+                        <setting string="Commission income account">
+                            <field name="broker_commission_account_id"/>
+                        </setting>
+                        <setting string="Re-run broker accounting set-up" help="Creates missing broker accounts and journals.">
+                            <button name="action_broker_setup_accounting" type="object" string="Run set-up" class="btn-secondary"/>
+                        </setting>
+                    </block>
+                    <block title="Controls and Communication">
+                        <setting string="Enforce maker-checker" help="Passed By and Approved By must be different users.">
+                            <field name="broker_enforce_maker_checker"/>
+                        </setting>
+                        <setting string="Invoice bank details" help="Printed on invoices so clients know where to pay.">
+                            <field name="broker_invoice_notes"/>
+                        </setting>
+                        <setting string="Default branch"><field name="broker_default_branch_id"/></setting>
+                        <setting string="SMS gateway URL"><field name="broker_sms_gateway_url"/></setting>
+                        <setting string="SMS sender ID"><field name="broker_sms_sender_id"/></setting>
+                    </block>
+                </app>
+            </xpath>
+        </field>
+    </record>
+</odoo>

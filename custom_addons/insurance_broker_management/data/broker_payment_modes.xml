@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="broker_payment_mode_cash" model="broker.payment.mode">
+        <field name="code">PYM1</field><field name="name">CASH</field>
+    </record>
+    <record id="broker_payment_mode_cheque" model="broker.payment.mode">
+        <field name="code">PYM2</field><field name="name">CHEQUE</field>
+    </record>
+    <record id="broker_payment_mode_mpesa" model="broker.payment.mode">
+        <field name="code">PYM3</field><field name="name">MPESA</field>
+    </record>
+    <record id="broker_payment_mode_airtel" model="broker.payment.mode">
+        <field name="code">PYM4</field><field name="name">AIRTEL MONEY</field>
+    </record>
+    <record id="broker_payment_mode_orange" model="broker.payment.mode">
+        <field name="code">PYM5</field><field name="name">ORANGE MONEY</field>
+    </record>
+    <record id="broker_payment_mode_eft" model="broker.payment.mode">
+        <field name="code">PYM6</field><field name="name">EFT</field>
+    </record>
+    <record id="broker_payment_mode_rtgs" model="broker.payment.mode">
+        <field name="code">PYM7</field><field name="name">RTGS</field>
+    </record>
+    <record id="broker_payment_mode_mastercard" model="broker.payment.mode">
+        <field name="code">PYM9</field><field name="name">MASTER CARD</field>
+    </record>
+    <record id="broker_payment_mode_bankers_cheque" model="broker.payment.mode">
+        <field name="code">PYM18</field><field name="name">BANKERS CHEQUE</field>
+    </record>
+    <record id="broker_payment_mode_ipf" model="broker.payment.mode">
+        <field name="code">PYM19</field><field name="name">IPF</field>
+    </record>
+</odoo>

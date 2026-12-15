@@ -1,0 +1,35 @@
+{
+    "name": "Insurance Broker Management",
+    "version": "19.0.1.0.0",
+    "author": "Mobipine",
+    "category": "Insurance/Broker",
+    "license": "LGPL-3",
+    "summary": "Kenyan insurance broker management: clients/KYC, insured items & vehicles, "
+               "family/medical members, policies, premium transactions, receipts/payments, "
+               "commissions and IRA reporting. Ring-fenced premium (clearing) accounting, maker-checker "
+               "approvals, insurer statements and statutory levy handling.",
+    "depends": ["account", "account_accountant", "account_reports", "l10n_ke", "mail", "contacts", "sms"],
+    "data": [
+        "security/broker_groups.xml",
+        "security/ir.model.access.csv",
+        "data/broker_sequences.xml",
+        "data/broker_payment_modes.xml",
+        "data/broker_master_data.xml",
+        "report/broker_report.xml",
+        "report/broker_report_actions.xml",
+        "report/broker_payment_report.xml",
+        "report/broker_generic_report.xml",
+        "views/broker_views.xml",
+        "views/broker_masters_views.xml",
+        "views/client_views.xml",
+        "views/policy_views.xml",
+        "views/broker_money_extra.xml",
+        "views/broker_money_views.xml",
+        "views/broker_report_views.xml",
+        "views/res_partner_views.xml",
+        "views/broker_menus.xml",
+    ],
+    "installable": True,
+    "application": True,
+    "post_init_hook": "_post_init_hook",
+}

@@ -1,0 +1,237 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- ===== Clients Details (res.partner, broker client) ===== -->
+    <record id="view_broker_client_tree" model="ir.ui.view">
+        <field name="name">broker.client.tree</field>
+        <field name="model">res.partner</field>
+        <field name="arch" type="xml">
+            <list string="Clients Information" decoration-danger="kyc_percent &lt; 80">
+                <field name="broker_client_code"/>
+                <field name="name"/>
+                <field name="phone"/>
+                <field name="email"/>
+                <field name="broker_branch_id"/>
+                <field name="client_segment_id"/>
+                <field name="kyc_percent" widget="progressbar"/>
+                <field name="credit" string="Balance"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_broker_client_search" model="ir.ui.view">
+        <field name="name">broker.client.search</field>
+        <field name="model">res.partner</field>
+        <field name="arch" type="xml">
+            <search string="Search Engine">
+                <field name="name" filter_domain="['|', '|', ('name', 'ilike', self), ('broker_client_code', 'ilike', self), ('pin_no', 'ilike', self)]" string="Name / Acc. No. / PIN"/>
+                <field name="national_id"/>
+                <field name="phone"/>
+                <filter name="kyc_low" string="KYC below 80%" domain="[('kyc_percent', '&lt;', 80)]"/>
+                <filter name="owing" string="Owing premium" domain="[('credit', '>', 0)]"/>
+                <group>
+                    <filter name="g_branch" string="Branch" context="{'group_by': 'broker_branch_id'}"/>
+                    <filter name="g_segment" string="Segment" context="{'group_by': 'client_segment_id'}"/>
+                    <filter name="g_agent" string="Sub Agent / Group" context="{'group_by': 'sub_agent_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+    <record id="view_broker_client_form" model="ir.ui.view">
+        <field name="name">broker.client.form</field>
+        <field name="model">res.partner</field>
+        <field name="arch" type="xml">
+            <form string="Clients Details">
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button type="object" name="action_broker_client_statement" class="oe_stat_button" icon="fa-list-alt">
+                            <div class="o_stat_info"><field name="credit" widget="monetary"/><span class="o_stat_text">Client's Account</span></div>
+                        </button>
+                        <button type="object" name="action_broker_policies" class="oe_stat_button" icon="fa-shield">
+                            <field name="broker_policy_count" widget="statinfo" string="Policies"/>
+                        </button>
+                        <button type="object" name="action_broker_items" class="oe_stat_button" icon="fa-car">
+                            <field name="broker_item_count" widget="statinfo" string="Insured Items"/>
+                        </button>
+                        <button type="object" name="action_broker_receipts" class="oe_stat_button" icon="fa-money">
+                            <field name="broker_receipt_count" widget="statinfo" string="Receipts"/>
+                        </button>
+                    </div>
+                    <div class="alert alert-danger text-center" role="alert" invisible="kyc_percent >= 80">
+                        <field name="kyc_percent" class="oe_inline fw-bold"/>% KYC Data Compliant
+                    </div>
+                    <div class="alert alert-success text-center" role="alert" invisible="kyc_percent &lt; 80">
+                        <field name="kyc_percent" class="oe_inline fw-bold"/>% KYC Data Compliant
+                    </div>
+                    <group>
+                        <group string="Client Account No. And Name">
+                            <field name="is_broker_client" invisible="1"/>
+                            <field name="broker_client_code" placeholder="Generated on save (e.g. F0011)"/>
+                            <field name="name" required="1"/>
+                            <field name="broker_date_opened"/>
+                            <field name="broker_dms_file_no" readonly="1"/>
+                            <field name="broker_client_type" widget="radio" options="{'horizontal': true}"/>
+                        </group>
+                        <group string="Contact Details">
+                            <field name="street" string="Postal Address"/>
+                            <field name="city" string="Town / City"/>
+                            <field name="phone" string="Mobile No."/>
+                            <field name="email" string="Email Address"/>
+                            <field name="broker_tel_fixed"/>
+                            <field name="broker_other_contacts"/>
+                            <field name="broker_contact_person"/>
+                            <field name="broker_residential_address"/>
+                            <field name="broker_place_of_work"/>
+                        </group>
+                        <group string="Classification">
+                            <field name="broker_branch_id" options="{'no_create': True}"/>
+                            <field name="client_segment_id" options="{'no_create': True}"/>
+                            <field name="sub_agent_id" options="{'no_create': True}"/>
+                            <field name="broker_division_id"/>
+                            <field name="user_id" string="Staff Incharge"/>
+                            <field name="broker_preferred_insurer_id"/>
+                            <field name="introduced_by_id"/>
+                            <field name="broker_dormant"/>
+                            <field name="broker_send_notifications"/>
+                            <field name="occupation"/>
+                            <field name="pin_no"/>
+                        </group>
+                        <group string="Individual Client Additional Details" invisible="broker_client_type != 'individual'">
+                            <field name="broker_gender"/>
+                            <field name="broker_dob"/>
+                            <field name="national_id"/>
+                            <field name="passport_no"/>
+                        </group>
+                        <group string="Corporate Client Additional Details" invisible="broker_client_type != 'corporate'">
+                            <field name="broker_corporate_type_id"/>
+                            <field name="broker_physical_address"/>
+                            <field name="broker_incorporation_no"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Client's Account" name="account">
+                            <button name="action_broker_client_statement" type="object" class="btn-primary"
+                                    string="Client Account Transactions Listing"/>
+                            <field name="broker_move_ids" nolabel="1" readonly="1">
+                                <list>
+                                    <field name="ref"/>
+                                    <field name="invoice_date" string="Date"/>
+                                    <field name="move_type"/>
+                                    <field name="amount_total_signed" string="Amount"/>
+                                    <field name="amount_residual_signed" string="Outstanding"/>
+                                    <field name="payment_state" widget="badge"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="DMS-Files" name="dms">
+                            <div class="text-muted">Attach client documents (KYC, logbooks, IDs) from the chatter below.</div>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+    <record id="action_broker_client" model="ir.actions.act_window">
+        <field name="name">Clients Information</field>
+        <field name="res_model">res.partner</field>
+        <field name="domain">[('is_broker_client', '=', True)]</field>
+        <field name="context">{'default_is_broker_client': True, 'default_company_type': 'person'}</field>
+        <field name="search_view_id" ref="view_broker_client_search"/>
+        <field name="view_ids" eval="[(5, 0, 0),
+            (0, 0, {'view_mode': 'list', 'view_id': ref('view_broker_client_tree')}),
+            (0, 0, {'view_mode': 'form', 'view_id': ref('view_broker_client_form')})]"/>
+    </record>
+
+    <!-- ===== Insurance companies ===== -->
+    <record id="view_broker_insurer_tree" model="ir.ui.view">
+        <field name="name">broker.insurer.tree</field>
+        <field name="model">res.partner</field>
+        <field name="arch" type="xml">
+            <list string="Insurance Companies">
+                <field name="broker_insurer_code"/>
+                <field name="name"/>
+                <field name="dn_prefix"/>
+                <field name="broker_commission_mode"/>
+                <field name="phone"/>
+                <field name="email"/>
+                <field name="debit" string="Payable to Insurer" column_invisible="1"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_broker_insurer_form" model="ir.ui.view">
+        <field name="name">broker.insurer.form</field>
+        <field name="model">res.partner</field>
+        <field name="arch" type="xml">
+            <form string="Insurance Company">
+                <sheet>
+                    <group>
+                        <group string="Insurer">
+                            <field name="is_insurer" invisible="1"/>
+                            <field name="name"/>
+                            <field name="broker_insurer_code" placeholder="Generated (CR-####)"/>
+                            <field name="dn_prefix"/>
+                            <field name="broker_commission_mode"/>
+                            <field name="pin_no"/>
+                        </group>
+                        <group string="Contacts">
+                            <field name="street"/><field name="city"/>
+                            <field name="phone"/><field name="email"/>
+                            <field name="broker_contact_person"/>
+                        </group>
+                    </group>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+    <record id="action_broker_insurer" model="ir.actions.act_window">
+        <field name="name">Insurance Companies</field>
+        <field name="res_model">res.partner</field>
+        <field name="domain">[('is_insurer', '=', True)]</field>
+        <field name="context">{'default_is_insurer': True, 'default_company_type': 'company'}</field>
+        <field name="view_ids" eval="[(5, 0, 0),
+            (0, 0, {'view_mode': 'list', 'view_id': ref('view_broker_insurer_tree')}),
+            (0, 0, {'view_mode': 'form', 'view_id': ref('view_broker_insurer_form')})]"/>
+    </record>
+
+    <!-- ===== Sub agents / groups ===== -->
+    <record id="view_broker_subagent_tree" model="ir.ui.view">
+        <field name="name">broker.subagent.tree</field>
+        <field name="model">res.partner</field>
+        <field name="arch" type="xml">
+            <list string="Clients Sub Agents / Groups"><field name="name"/><field name="phone"/><field name="email"/><field name="pin_no"/></list>
+        </field>
+    </record>
+    <record id="view_broker_subagent_form" model="ir.ui.view">
+        <field name="name">broker.subagent.form</field>
+        <field name="model">res.partner</field>
+        <field name="arch" type="xml">
+            <form string="Sub Agent / Group">
+                <sheet>
+                    <group>
+                        <field name="is_sub_agent" invisible="1"/>
+                        <field name="name"/><field name="pin_no"/><field name="phone"/><field name="email"/>
+                        <field name="street"/><field name="city"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="action_broker_subagent" model="ir.actions.act_window">
+        <field name="name">Clients Sub Agents / Groups</field>
+        <field name="res_model">res.partner</field>
+        <field name="domain">[('is_sub_agent', '=', True)]</field>
+        <field name="context">{'default_is_sub_agent': True}</field>
+        <field name="view_ids" eval="[(5, 0, 0),
+            (0, 0, {'view_mode': 'list', 'view_id': ref('view_broker_subagent_tree')}),
+            (0, 0, {'view_mode': 'form', 'view_id': ref('view_broker_subagent_form')})]"/>
+    </record>
+
+    <!-- ===== Suppliers (other creditors) ===== -->
+    <record id="action_broker_supplier" model="ir.actions.act_window">
+        <field name="name">Suppliers (Other Creditors)</field>
+        <field name="res_model">res.partner</field>
+        <field name="domain">[('is_supplier_broker', '=', True)]</field>
+        <field name="context">{'default_is_supplier_broker': True, 'res_partner_search_mode': 'supplier'}</field>
+        <field name="view_mode">list,form</field>
+    </record>
+</odoo>

@@ -1,0 +1,124 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="report_payment_voucher">
+        <t t-set="doc" t-value="docs[0]"/>
+        <t t-call="web.html_container"><t t-call="web.basic_layout"><div class="page" style="font-family: sans-serif; font-size: 12px; color: #111;">
+                <div style="border:2px solid #1b3a6b; padding:14px; box-sizing:border-box; width:100%;">
+                    <table style="width:100%; border-collapse:collapse;">
+                        <tr>
+                            <td style="width:55%; vertical-align:top;">
+                                <div style="font-weight:bold; text-transform:uppercase;" t-out="env.company.name"/>
+                                <div><t t-out="env.company.street or ''"/><br/><t t-out="env.company.street2 or ''"/> <t t-out="env.company.city or ''"/></div>
+                            </td>
+                            <td style="text-align:right; vertical-align:top;">
+                                <div style="font-weight:bold; font-size:14px;">PAYMENT VOUCHER</div>
+                                <div><t t-out="doc.name"/></div>
+                            </td>
+                        </tr>
+                    </table>
+                    <table style="width:100%; border-collapse:collapse; margin-top:12px;">
+                        <tr>
+                            <td style="width:30%; padding:4px;"><b>Date</b></td>
+                            <td style="padding:4px;"><span t-field="doc.date" t-options="{'widget': 'date', 'format': 'dd/MM/yyyy'}"/></td>
+                        </tr>
+                        <tr>
+                            <td style="padding:4px;"><b>Payee</b></td>
+                            <td style="padding:4px;"><t t-out="doc.payee_name"/></td>
+                        </tr>
+                        <tr>
+                            <td style="padding:4px;"><b>Amount</b></td>
+                            <td style="padding:4px;"><span t-field="doc.amount" t-options="{'widget': 'monetary'}"/></td>
+                        </tr>
+                        <tr>
+                            <td style="padding:4px;"><b>Amount in Words</b></td>
+                            <td style="padding:4px;"><t t-out="doc.amount_words"/></td>
+                        </tr>
+                        <tr>
+                            <td style="padding:4px;"><b>Narration</b></td>
+                            <td style="padding:4px;"><t t-out="doc.narration or ''"/></td>
+                        </tr>
+                        <tr>
+                            <td style="padding:4px;"><b>Mode / Ref.</b></td>
+                            <td style="padding:4px;">
+                                <t t-out="doc.payment_mode_id.name or ''"/> <t t-out="doc.mode_ref or ''"/>
+                            </td>
+                        </tr>
+                        <tr t-if="doc.show_received_by">
+                            <td style="padding:4px;"><b>Received By</b></td>
+                            <td style="padding:4px;">Signature: ______________________</td>
+                        </tr>
+                    </table>
+                    <table style="width:100%; margin-top:24px;">
+                        <tr>
+                            <td>Passed By: <b t-out="doc.passed_by.name"/></td>
+                            <td>Approved By: <b t-out="doc.approved_by.name or ''"/></td>
+                        </tr>
+                    </table>
+                </div>
+            </div></t></t>
+    </template>
+
+    <record id="broker_report_payment_voucher" model="ir.actions.report">
+        <field name="name">Payment Voucher</field>
+        <field name="model">broker.payment</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">insurance_broker_management.report_payment_voucher</field>
+        <field name="report_file">insurance_broker_management.report_payment_voucher</field>
+        <field name="binding_model_id" ref="model_broker_payment"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <template id="report_receipt">
+        <t t-call="web.html_container"><t t-foreach="docs" t-as="doc"><t t-call="web.basic_layout"><div class="page" style="font-family: sans-serif; font-size: 12px; color: #111;">
+            <div style="border:2px solid #1b3a6b; padding:14px; box-sizing:border-box; width:100%;">
+                <table style="width:100%;"><tr>
+                    <td style="vertical-align:top;"><div style="font-size:20px; font-weight:bold; color:#1b3a6b;">VIB</div>
+                        <div style="font-weight:bold; text-transform:uppercase;" t-out="env.company.name"/>
+                        <div><t t-out="env.company.street or ''"/><br/><t t-out="env.company.street2 or ''"/> <t t-out="env.company.city or ''"/></div></td>
+                    <td style="text-align:right; vertical-align:top;"><div style="font-weight:bold; font-size:16px;">RECEIPT</div>
+                        <div><t t-out="doc.name"/></div></td>
+                </tr></table>
+                <table style="width:100%; border-collapse:collapse; margin-top:12px;">
+                    <tr><td style="width:30%; padding:4px;"><b>Date</b></td><td><span t-field="doc.date" t-options="{'widget': 'date', 'format': 'dd/MM/yyyy'}"/></td></tr>
+                    <tr><td style="padding:4px;"><b>Received from</b></td><td><t t-out="doc.partner_id.broker_client_code or ''"/> <t t-out="doc.partner_id.name"/></td></tr>
+                    <tr><td style="padding:4px;"><b>Amount</b></td><td><span t-field="doc.amount" t-options="{'widget': 'monetary'}"/></td></tr>
+                    <tr><td style="padding:4px;"><b>Amount in words</b></td><td><t t-out="doc.amount_words"/></td></tr>
+                    <tr><td style="padding:4px;"><b>Narration</b></td><td><t t-out="doc.narration or ''"/></td></tr>
+                    <tr><td style="padding:4px;"><b>Mode / Ref.</b></td><td><t t-out="doc.payment_mode_id.name or ''"/> <t t-out="doc.mode_ref or ''"/></td></tr>
+                    <tr t-if="doc.show_balance"><td style="padding:4px;"><b>Current account balance</b></td><td><span t-field="doc.client_balance" t-options="{'widget': 'monetary'}"/></td></tr>
+                </table>
+                <t t-if="doc.show_allocation and doc.allocation_ids">
+                    <h4 style="margin-top:12px;">Allocation breakdown</h4>
+                    <table style="width:100%; border-collapse:collapse;">
+                        <tr style="background:#1b3a6b; color:#fff;"><th style="padding:3px;">Ref. No.</th><th style="padding:3px;">Date</th><th style="padding:3px; text-align:right;">Allocated</th></tr>
+                        <tr t-foreach="doc.allocation_ids" t-as="al"><td style="border:1px solid #999; padding:3px;" t-out="al.ref_no or al.move_id.name"/><td style="border:1px solid #999; padding:3px;"><span t-field="al.move_date" t-options="{'widget': 'date', 'format': 'dd/MM/yyyy'}"/></td><td style="border:1px solid #999; padding:3px; text-align:right;"><span t-field="al.allocated_amount" t-options="{'widget': 'monetary'}"/></td></tr>
+                    </table>
+                </t>
+                <table style="width:100%; margin-top:24px;"><tr>
+                    <td>Passed By: <b t-out="doc.passed_by.name"/></td><td>Approved By: <b t-out="doc.approved_by.name or ''"/></td>
+                </tr></table>
+            </div></div></t></t></t>
+    </template>
+    <record id="broker_report_receipt" model="ir.actions.report">
+        <field name="name">Receipt</field>
+        <field name="model">broker.receipt</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">insurance_broker_management.report_receipt</field>
+        <field name="report_file">insurance_broker_management.report_receipt</field>
+        <field name="binding_model_id" ref="model_broker_receipt"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <record id="broker_mail_template_receipt" model="mail.template">
+        <field name="name">Receipt Email</field>
+        <field name="model_id" ref="model_broker_receipt"/>
+        <field name="subject">Receipt {{ object.name }} - {{ object.env.company.name }}</field>
+        <field name="body_html"><![CDATA[
+            <p>Dear {{ object.partner_id.name }},</p>
+            <p>We acknowledge receipt of <strong>{{ object.amount }}</strong> (Receipt {{ object.name }}).</p>
+            <p>Narration: {{ object.narration or '' }}</p>
+            <p>Regards,<br/>{{ object.env.company.name }}</p>
+        ]]></field>
+        <field name="auto_delete" eval="True"/>
+    </record>
+</odoo>

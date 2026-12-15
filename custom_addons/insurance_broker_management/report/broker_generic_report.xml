@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Generic parameterised list report: wizard supplies
+         title/subtitle/headers/groups(rows+subtotal)/totals preformatted. -->
+    <template id="report_broker_generic">
+        <t t-call="web.html_container"><t t-call="web.basic_layout"><div class="page" style="font-family: sans-serif; font-size: 12px; color: #111;">
+                <div style="border:2px solid #1b3a6b; padding:14px; box-sizing:border-box; width:100%;">
+                    <table style="width:100%; border-collapse:collapse;">
+                        <tr>
+                            <td style="width:55%; vertical-align:top;">
+                                <div style="font-size:20px; font-weight:bold; color:#1b3a6b;">VIB</div>
+                                <div style="font-weight:bold; text-transform:uppercase;" t-out="env.company.name"/>
+                            </td>
+                            <td style="text-align:right; vertical-align:top;">
+                                <t t-out="env.company.street or ''"/><br/>
+                                <t t-out="env.company.street2 or ''"/> <t t-out="env.company.city or ''"/><br/>
+                                Tel: <t t-out="env.company.phone or ''"/><br/>
+                                Email: <t t-out="env.company.email or ''"/>
+                            </td>
+                        </tr>
+                    </table>
+                    <h2 t-out="title" style="text-align:center; margin:10px 0 2px 0;"/>
+                    <div t-out="subtitle" style="text-align:center; margin-bottom:8px;"/>
+                    <t t-foreach="groups" t-as="grp">
+                        <h3 t-if="grp.get('label')" t-out="grp['label']" style="margin:12px 0 4px 0;"/>
+                        <table style="width:100%; border-collapse:collapse;">
+                            <tr style="background:#1b3a6b; color:#fff;">
+                                <t t-foreach="headers" t-as="h">
+                                    <th style="border:1px solid #999; padding:3px;" t-out="h"/>
+                                </t>
+                            </tr>
+                            <t t-foreach="grp.get('rows', [])" t-as="row">
+                                <tr>
+                                    <t t-foreach="row" t-as="cell">
+                                        <td t-att-style="'border:1px solid #999; padding:3px;' + ('text-align:right;' if (cell or '').replace(',', '').replace('.', '').replace('(', '').replace(')', '').replace('-', '').replace('%', '').strip().isdigit() else '')" t-out="cell"/>
+                                    </t>
+                                </tr>
+                            </t>
+                            <tr t-if="grp.get('subtotal') and any(grp['subtotal'])" style="font-weight:bold; background:#e8eef7;">
+                                <t t-foreach="grp['subtotal']" t-as="cell">
+                                    <td style="border:1px solid #999; padding:3px;" t-out="cell"/>
+                                </t>
+                            </tr>
+                        </table>
+                        <table t-if="grp.get('footer')" style="width:60%; border-collapse:collapse; margin-top:6px;">
+                            <tr style="background:#1b3a6b; color:#fff;">
+                                <t t-foreach="grp['footer'][1:]" t-as="h"><th style="border:1px solid #999; padding:3px;" t-out="h"/></t>
+                            </tr>
+                            <tr>
+                                <t t-foreach="grp['footer2'][1:]" t-as="v"><td style="border:1px solid #999; padding:3px; text-align:right;" t-out="v"/></t>
+                            </tr>
+                        </table>
+                    </t>
+                    <table t-if="totals" style="width:100%; border-collapse:collapse; margin-top:8px;">
+                        <tr style="font-weight:bold; background:#dbe6f5;">
+                            <t t-foreach="totals" t-as="cell">
+                                <td style="border:1px solid #999; padding:3px;" t-out="cell"/>
+                            </t>
+                        </tr>
+                    </table>
+                    <div style="margin-top:10px; font-size:10px; color:#555;">
+                        Regulated by the Insurance Regulatory Authority (I.R.A.)
+                    </div>
+                </div>
+            </div></t></t>
+    </template>
+
+    <record id="broker_report_generic_action" model="ir.actions.report">
+        <field name="name">Broker Report</field>
+        <field name="model">broker.transaction</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">insurance_broker_management.report_broker_generic</field>
+        <field name="report_file">insurance_broker_management.report_broker_generic</field>
+        <field name="binding_model_id" ref="model_broker_transaction"/>
+        <field name="binding_type">report</field>
+    </record>
+</odoo>

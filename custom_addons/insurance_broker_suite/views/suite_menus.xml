@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Business Dev. -> Odoo CRM -->
+    <menuitem id="menu_suite_bd" name="Business Dev." parent="insurance_broker_management.menu_broker_root" sequence="70"/>
+    <menuitem id="menu_suite_bd_pipeline" name="Business Leads Progress Mgt. (Pipeline)" parent="menu_suite_bd"
+              action="crm.crm_lead_action_pipeline" sequence="1"/>
+    <menuitem id="menu_suite_bd_leads" name="Business Leads Register" parent="menu_suite_bd"
+              action="crm.crm_lead_all_leads" sequence="2"/>
+
+    <!-- CRM System -> activities / assignments -->
+    <menuitem id="menu_suite_crm" name="CRM System" parent="insurance_broker_management.menu_broker_root" sequence="71"/>
+    <menuitem id="menu_suite_crm_activities" name="Assignments List (To Do List)" parent="menu_suite_crm"
+              action="crm.crm_lead_action_pipeline" sequence="1"/>
+
+    <!-- Document Mgt.(DMS) -> Odoo Documents -->
+    <menuitem id="menu_suite_dms" name="Document Mgt.(DMS)" parent="insurance_broker_management.menu_broker_root" sequence="72"/>
+    <menuitem id="menu_suite_dms_docs" name="View/Search Documents" parent="menu_suite_dms"
+              action="documents.document_action" sequence="1"/>
+
+    <!-- WageNet(Payroll) -> Odoo Payroll (posts to the GL via hr_payroll_account) -->
+    <menuitem id="menu_suite_payroll" name="WageNet(Payroll)" parent="insurance_broker_management.menu_broker_root" sequence="73"/>
+    <menuitem id="menu_suite_payroll_staff" name="Staff Members" parent="menu_suite_payroll"
+              action="hr.open_view_employee_list_my" sequence="1"/>
+    <menuitem id="menu_suite_payroll_batches" name="Monthly Payroll Schedule" parent="menu_suite_payroll"
+              action="hr_payroll.action_hr_payslip_run" sequence="2"/>
+    <menuitem id="menu_suite_payroll_rules" name="Earnings / Deductions (Salary Rules)" parent="menu_suite_payroll"
+              action="hr_payroll.action_salary_rule_form" sequence="3"/>
+</odoo>

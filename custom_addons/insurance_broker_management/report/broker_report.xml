@@ -1,0 +1,223 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Shared Risk Note / Invoice / Debit Note document.
+         Title + sections driven by Printing Options wizard `data['options']`.
+         Layouts follow golden vectors in prd.md §7.11/7.12. -->
+    <template id="report_broker_document">
+        <t t-set="doc" t-value="docs[0]"/>
+        <t t-set="opt" t-value="options or {}"/>
+        <t t-set="rpt_title" t-value="{'risk_note': 'RISK NOTE', 'invoice': 'INVOICE', 'debit_note': 'DEBIT NOTE'}.get(opt.get('report_type', 'risk_note'), 'RISK NOTE')"/>
+        <t t-set="items_only" t-value="opt.get('items_only', False)"/>
+        <t t-set="terms_only" t-value="opt.get('terms_only', False)"/>
+        <t t-call="web.html_container"><t t-call="web.basic_layout"><div class="page" style="font-family: sans-serif; font-size: 12px; color: #111;">
+                <div style="border:2px solid #1b3a6b; padding:14px; box-sizing:border-box; width:100%;">
+                    <!-- Letterhead -->
+                    <table style="width:100%; border-collapse:collapse;">
+                        <tr>
+                            <td style="width:55%; vertical-align:top;">
+                                <div style="font-size:20px; font-weight:bold; color:#1b3a6b;">VIB</div>
+                                <div style="font-weight:bold; text-transform:uppercase;" t-out="env.company.name"/>
+                            </td>
+                            <td style="text-align:right; vertical-align:top;">
+                                <t t-out="env.company.street or ''"/><br/>
+                                <t t-out="env.company.street2 or ''"/> <t t-out="env.company.city or ''"/><br/>
+                                Tel: <t t-out="env.company.phone or ''"/><br/>
+                                Email: <t t-out="env.company.email or ''"/>
+                            </td>
+                        </tr>
+                    </table>
+                    <h2 t-out="rpt_title" style="text-align:center; margin:10px 0 2px 0;"/>
+                    <div t-if="opt.get('show_copy_name', True)" style="text-align:center; font-weight:bold; color:#b00; margin-bottom:8px;">
+                        <t t-out="&quot;CLIENT'S COPY&quot; if opt.get('copy_type', 'client') == 'client' else 'FILE COPY'"/>
+                    </div>
+
+                    <t t-if="not items_only and not terms_only">
+                        <table style="width:100%; border-collapse:collapse; border:1px solid #999;">
+                            <tr>
+                                <td style="width:50%; border:1px solid #999; padding:6px; vertical-align:top;">
+                                    <b>ACCOUNT</b><br/>
+                                    <span t-out="doc.client_id.broker_client_code"/><br/>
+                                    <span t-out="doc.client_id.name"/><br/>
+                                    <span t-out="doc.client_id.street or ''"/><br/>
+                                    <span t-out="doc.client_id.city or ''"/><br/>
+                                    EMAIL: <span t-out="doc.client_id.email or ''"/>
+                                </td>
+                                <td style="border:1px solid #999; padding:6px; vertical-align:top;">
+                                    <b>DATE</b> <span t-field="doc.trans_date" t-options="{'widget': 'date', 'format': 'dd/MM/yyyy'}"/><br/>
+                                    <b><t t-out="'Risk Note No' if rpt_title == 'RISK NOTE' else 'REF. NO.'"/></b> <span t-out="doc.ref_no"/><br/>
+                                    <b>POLICY NO.</b> <span t-out="doc.policy_id.policy_no or ''"/><br/>
+                                    <b>OUR REF:</b> <span t-out="doc.policy_id.proposal_no or ''"/><br/>
+                                    <b>TYPE:</b> <span t-out="dict(doc._fields['trans_type'].selection).get(doc.trans_type, doc.trans_type)"/><br/>
+                                    <b>MOBILE:</b> <span t-out="doc.client_id.phone or ''"/>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td style="border:1px solid #999; padding:6px;">
+                                    <b>INSURED</b><br/>
+                                    <span t-out="doc.policy_id.insured_name or doc.client_id.name"/><br/>
+                                    OCCUPATION: <span t-out="doc.policy_id.occupation or doc.client_id.occupation or ''"/>
+                                </td>
+                                <td style="border:1px solid #999; padding:6px;">
+                                    <b>P.I.N. NO.</b> <span t-out="doc.policy_id.insured_pin or doc.client_id.pin_no or ''"/><br/>
+                                    <b>ID NO:</b> <span t-out="doc.client_id.national_id or ''"/>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td style="border:1px solid #999; padding:6px;">
+                                    <b>RISK COVERED:</b> <span t-out="doc.policy_class_id.name"/>
+                                </td>
+                                <td style="border:1px solid #999; padding:6px;">
+                                    <b>POLICY PERIOD:</b>
+                                    <span t-field="doc.date_from" t-options="{'widget': 'date', 'format': 'dd/MM/yyyy'}"/>
+                                    TO
+                                    <span t-field="doc.date_to" t-options="{'widget': 'date', 'format': 'dd/MM/yyyy'}"/>
+                                </td>
+                            </tr>
+                        </table>
+                    </t>
+
+                    <!-- Insured items -->
+                    <t t-if="items_only or (opt.get('insured_items_display', 'show') == 'show' and not terms_only)">
+                        <h3 style="margin:12px 0 4px 0;" t-out="'VEHICLE(S) INSURED' if any(l.item_id.vehicle_id for l in doc.item_ids) else 'INSURED ITEMS'"/>
+                        <table style="width:100%; border-collapse:collapse; border:1px solid #999;">
+                            <tr style="background:#1b3a6b; color:#fff;">
+                                <th style="border:1px solid #999; padding:4px;">REG NO</th>
+                                <th style="border:1px solid #999; padding:4px;">MAKE</th>
+                                <th style="border:1px solid #999; padding:4px;">MODEL</th>
+                                <th style="border:1px solid #999; padding:4px;">CHASIS NO.</th>
+                                <th style="border:1px solid #999; padding:4px;">ENGINE NO.</th>
+                                <th style="border:1px solid #999; padding:4px;">C.C.</th>
+                                <th style="border:1px solid #999; padding:4px;">YEAR</th>
+                                <th style="border:1px solid #999; padding:4px;">SEATS</th>
+                                <th style="border:1px solid #999; padding:4px;">TONS</th>
+                                <th style="border:1px solid #999; padding:4px;">VALUE</th>
+                            </tr>
+                            <t t-foreach="doc.item_ids" t-as="line">
+                                <t t-set="veh" t-value="line.item_id.vehicle_id"/>
+                                <tr>
+                                    <td style="border:1px solid #999; padding:4px;"><t t-out="veh.reg_number if veh else line.item_id.description"/></td>
+                                    <td style="border:1px solid #999; padding:4px;"><t t-out="veh.make_id.name if veh and veh.make_id else ''"/></td>
+                                    <td style="border:1px solid #999; padding:4px;"><t t-out="veh.model if veh else ''"/></td>
+                                    <td style="border:1px solid #999; padding:4px;"><t t-out="veh.chassis_number if veh else ''"/></td>
+                                    <td style="border:1px solid #999; padding:4px;"><t t-out="veh.engine_number if veh else ''"/></td>
+                                    <td style="border:1px solid #999; padding:4px;"><t t-out="veh.cc_rating if veh else ''"/></td>
+                                    <td style="border:1px solid #999; padding:4px;"><t t-out="veh.year_mfd if veh else ''"/></td>
+                                    <td style="border:1px solid #999; padding:4px;"><t t-out="veh.seats if veh else ''"/></td>
+                                    <td style="border:1px solid #999; padding:4px;"><t t-out="veh.tonnage if veh else ''"/></td>
+                                    <td style="border:1px solid #999; padding:4px; text-align:right;">
+                                        <span t-field="line.insured_value" t-options="{'widget': 'monetary'}"/>
+                                    </td>
+                                </tr>
+                            </t>
+                        </table>
+                        <t t-if="opt.get('show_total_sum_insured', True)">
+                            <div style="text-align:right; margin-top:4px;">
+                                <b>Total Sum Insured:</b>
+                                <span t-field="doc.policy_id.sum_insured" t-options="{'widget': 'monetary'}"/>
+                            </div>
+                        </t>
+                    </t>
+
+                    <!-- Policy terms -->
+                    <t t-if="terms_only or (opt.get('show_terms', 'show') == 'show' and not items_only)">
+                        <t t-foreach="doc.policy_id.terms_ids" t-as="term">
+                            <h3 style="margin:12px 0 4px 0;" t-out="term.name"/>
+                            <div t-att-style="'column-count: %s; column-gap: 24px;' % (2 if term.layout == 'double' else 3 if term.layout == 'triple' else 1)">
+                                <t t-out="term.body"/>
+                            </div>
+                        </t>
+                    </t>
+
+                    <!-- Premium computation -->
+                    <t t-if="not items_only and not terms_only">
+                        <h3 style="margin:12px 0 4px 0;">
+                            PREMIUM COMPUTATION
+                            <t t-if="opt.get('show_copy_name', True)">
+                                / <t t-out="&quot;CLIENT'S COPY&quot; if opt.get('copy_type', 'client') == 'client' else 'FILE COPY'"/>
+                            </t>
+                        </h3>
+                        <table style="width:60%; border-collapse:collapse; border:1px solid #999;">
+                            <t t-if="opt.get('show_basic_breakdown', True) or opt.get('show_premium_breakdown', True)">
+                                <tr>
+                                    <td style="border:1px solid #999; padding:4px;">Basic Premium</td>
+                                    <td style="border:1px solid #999; padding:4px; text-align:right;"><span t-field="doc.basic_premium" t-options="{'widget': 'monetary'}"/></td>
+                                </tr>
+                                <tr>
+                                    <td style="border:1px solid #999; padding:4px;">Stamp Duty</td>
+                                    <td style="border:1px solid #999; padding:4px; text-align:right;"><span t-field="doc.stamp_duty" t-options="{'widget': 'monetary'}"/></td>
+                                </tr>
+                                <tr>
+                                    <td style="border:1px solid #999; padding:4px;">Training Levy (<t t-out="'%g' % env.company.broker_training_levy_rate"/>%)</td>
+                                    <td style="border:1px solid #999; padding:4px; text-align:right;"><span t-field="doc.training_levy" t-options="{'widget': 'monetary'}"/></td>
+                                </tr>
+                                <tr>
+                                    <td style="border:1px solid #999; padding:4px;">P.H.C.F. (<t t-out="'%g' % env.company.broker_phcf_rate"/>%)</td>
+                                    <td style="border:1px solid #999; padding:4px; text-align:right;"><span t-field="doc.phcf" t-options="{'widget': 'monetary'}"/></td>
+                                </tr>
+                            </t>
+                            <t t-if="opt.get('show_premium_breakdown', True)">
+                                <tr t-if="doc.other_charges">
+                                    <td style="border:1px solid #999; padding:4px;">Other Charges</td>
+                                    <td style="border:1px solid #999; padding:4px; text-align:right;"><span t-field="doc.other_charges" t-options="{'widget': 'monetary'}"/></td>
+                                </tr>
+                                <tr t-if="doc.policy_charges">
+                                    <td style="border:1px solid #999; padding:4px;">Policy Charges</td>
+                                    <td style="border:1px solid #999; padding:4px; text-align:right;"><span t-field="doc.policy_charges" t-options="{'widget': 'monetary'}"/></td>
+                                </tr>
+                                <tr t-if="doc.broker_discount">
+                                    <td style="border:1px solid #999; padding:4px;">Broker Discount</td>
+                                    <td style="border:1px solid #999; padding:4px; text-align:right;">(<span t-field="doc.broker_discount" t-options="{'widget': 'monetary'}"/>)</td>
+                                </tr>
+                            </t>
+                            <tr style="font-weight:bold;">
+                                <td style="border:1px solid #999; padding:4px;">
+                                    <t t-out="'Total Premium Due From Client' if rpt_title == 'RISK NOTE' else 'Total Premium From Client'"/>
+                                </td>
+                                <td style="border:1px solid #999; padding:4px; text-align:right;">
+                                    <span t-field="doc.due_premium" t-options="{'widget': 'monetary'}"/>
+                                </td>
+                            </tr>
+                            <tr t-if="opt.get('show_net_payable', False)">
+                                <td style="border:1px solid #999; padding:4px;">Net Premium Payable</td>
+                                <td style="border:1px solid #999; padding:4px; text-align:right;"><span t-field="doc.net_premium" t-options="{'widget': 'monetary'}"/></td>
+                            </tr>
+                            <tr t-if="opt.get('show_rate_used', False)">
+                                <td style="border:1px solid #999; padding:4px;">Rate Used (<t t-out="doc.calculator"/>)</td>
+                                <td style="border:1px solid #999; padding:4px; text-align:right;"><t t-out="doc.commission_rate"/>%</td>
+                            </tr>
+                        </table>
+                        <div>Premium Figures in KSHS (Kenya Shillings)</div>
+                        <div t-if="rpt_title == 'INVOICE' and doc.invoice_notes" style="margin-top:8px; border:1px solid #999; padding:6px; white-space:pre-line;">
+                            <b>HOW TO PAY</b><br/><t t-out="doc.invoice_notes"/>
+                        </div>
+                        <div style="margin-top:6px;">
+                            <b>INSURER:</b> <t t-out="', '.join(doc.policy_id.insurer_line_ids.mapped('insurer_id.name'))"/>
+                        </div>
+                    </t>
+
+                    <!-- Sign-off -->
+                    <t t-if="not items_only and not terms_only">
+                        <table style="width:100%; margin-top:18px; border-collapse:collapse;">
+                            <tr>
+                                <td style="width:50%; vertical-align:top;">
+                                    PREPARED BY :<br/><br/>
+                                    <b t-out="doc.passed_by.name"/><br/>
+                                    <span t-out="doc.branch_id.name or ''"/>
+                                </td>
+                                <td style="vertical-align:top;">
+                                    Authorised By :<br/><br/>
+                                    <b t-out="doc.approved_by.name or ''"/>
+                                    <div style="border:1px dashed #999; padding:6px; margin-top:6px; display:inline-block;">
+                                        <t t-out="(env.company.name or '').upper()"/><br/>
+                                        <t t-out="env.company.street2 or ''"/> <t t-out="(env.company.city or '').upper()"/>
+                                    </div>
+                                </td>
+                            </tr>
+                        </table>
+                        <div style="margin-top:10px;">Accounts Due on Demand.</div>
+                        <div style="margin-top:6px; font-size:10px; color:#555;">Regulated by the Insurance Regulatory Authority (I.R.A.)</div>
+                    </t>
+                </div>
+            </div></t></t>
+    </template>
+</odoo>

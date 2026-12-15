@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <!-- Branches / segments (values observed in the Birthmark demo) -->
+    <record id="branch_head_office" model="broker.branch"><field name="name">Head Office</field><field name="code">HO</field></record>
+    <record id="branch_thika" model="broker.branch"><field name="name">Thika Branch</field><field name="code">THK</field></record>
+    <record id="segment_direct" model="broker.segment"><field name="name">DIRECT CLIENT</field><field name="code">DIRECT</field></record>
+
+    <!-- Corporate types / endorsement types / renewal statuses -->
+    <record id="corp_limited" model="broker.corporate.type"><field name="name">LIMITED COMPANY</field></record>
+    <record id="corp_partnership" model="broker.corporate.type"><field name="name">PARTNERSHIP</field></record>
+    <record id="corp_sole" model="broker.corporate.type"><field name="name">SOLE PROPRIETOR</field></record>
+    <record id="corp_ngo" model="broker.corporate.type"><field name="name">NGO / SOCIETY</field></record>
+    <record id="corp_school" model="broker.corporate.type"><field name="name">SCHOOL / INSTITUTION</field></record>
+
+    <record id="endo_renewal" model="broker.endorsement.type"><field name="name">RENEWAL</field><field name="sequence">1</field></record>
+    <record id="endo_additional" model="broker.endorsement.type"><field name="name">ADDITIONAL PREMIUM</field><field name="sequence">2</field></record>
+    <record id="endo_return" model="broker.endorsement.type"><field name="name">RETURN PREMIUM</field><field name="sequence">3</field></record>
+    <record id="endo_extension" model="broker.endorsement.type"><field name="name">EXTENSION OF COVER</field><field name="sequence">4</field></record>
+    <record id="endo_value" model="broker.endorsement.type"><field name="name">CHANGE OF SUM INSURED</field><field name="sequence">5</field></record>
+    <record id="endo_vehicle" model="broker.endorsement.type"><field name="name">CHANGE OF VEHICLE</field><field name="sequence">6</field></record>
+    <record id="endo_cancel" model="broker.endorsement.type"><field name="name">CANCELLATION</field><field name="sequence">7</field></record>
+    <record id="endo_nil" model="broker.endorsement.type"><field name="name">NIL ENDORSEMENT</field><field name="sequence">8</field><field name="is_nil">True</field></record>
+
+    <record id="renewal_pending" model="broker.renewal.status"><field name="name">PENDING</field><field name="sequence">1</field></record>
+    <record id="renewal_notice_sent" model="broker.renewal.status"><field name="name">NOTICE SENT</field><field name="sequence">2</field></record>
+    <record id="renewal_renewed" model="broker.renewal.status"><field name="name">RENEWED</field><field name="sequence">3</field><field name="is_final">True</field></record>
+    <record id="renewal_lost" model="broker.renewal.status"><field name="name">LOST TO COMPETITOR</field><field name="sequence">4</field><field name="is_final">True</field></record>
+
+    <!-- Standard policy clause headings (Policy Terms screen) -->
+    <record id="terms_cover_summary" model="broker.terms.template"><field name="name">COVER SUMMARY</field><field name="order_no">1</field></record>
+    <record id="terms_limits" model="broker.terms.template"><field name="name">LIMITS OF COVER</field><field name="order_no">2</field></record>
+    <record id="terms_excess" model="broker.terms.template"><field name="name">EXCESS LIMITS</field><field name="order_no">3</field></record>
+    <record id="terms_special" model="broker.terms.template"><field name="name">SPECIAL CLAUSES</field><field name="order_no">4</field></record>
+    <record id="terms_exclusions" model="broker.terms.template"><field name="name">EXCLUSIONS</field><field name="order_no">5</field></record>
+
+    <!-- Detailed premium calculators (rates are tariff data: left at 0 as in the demo) -->
+    <record id="calc_1" model="broker.calculator"><field name="code">CALC1</field><field name="name">Private Vehicle (Comprehensive)</field></record>
+    <record id="calc_1_rate" model="broker.calculator.line"><field name="calculator_id" ref="calc_1"/><field name="sequence">1</field><field name="name">Rate Percent (%)</field><field name="kind">rate</field><field name="rate">0</field></record>
+    <record id="calc_1_ws" model="broker.calculator.line"><field name="calculator_id" ref="calc_1"/><field name="sequence">2</field><field name="name">Windscreen</field><field name="kind">addon</field><field name="base">windscreen</field><field name="rate">10</field></record>
+    <record id="calc_1_radio" model="broker.calculator.line"><field name="calculator_id" ref="calc_1"/><field name="sequence">3</field><field name="name">Radio Cassette</field><field name="kind">addon</field><field name="base">radio</field><field name="rate">10</field></record>
+    <record id="calc_1_ep" model="broker.calculator.line"><field name="calculator_id" ref="calc_1"/><field name="sequence">4</field><field name="name">Excess Protector (Private)</field><field name="kind">addon</field><field name="base">sum_insured</field><field name="rate">0.25</field></record>
+    <record id="calc_1_rscc" model="broker.calculator.line"><field name="calculator_id" ref="calc_1"/><field name="sequence">5</field><field name="name">R.S.C.C. - Riot, Strikes And Civil Commotion</field><field name="kind">addon</field><field name="base">sum_insured</field><field name="rate">0</field></record>
+    <record id="calc_1_pvt" model="broker.calculator.line"><field name="calculator_id" ref="calc_1"/><field name="sequence">6</field><field name="name">P.V.T. - Political Violence &amp; Terrorism</field><field name="kind">addon</field><field name="base">sum_insured</field><field name="rate">0</field></record>
+    <record id="calc_1_cc" model="broker.calculator.line"><field name="calculator_id" ref="calc_1"/><field name="sequence">7</field><field name="name">Courtesy Car</field><field name="kind">addon</field><field name="base">sum_insured</field><field name="rate">0</field></record>
+    <record id="calc_1_ncd" model="broker.calculator.line"><field name="calculator_id" ref="calc_1"/><field name="sequence">8</field><field name="name">NCD - No Claim Discount</field><field name="kind">less</field><field name="rate">0</field></record>
+    <record id="calc_1_aa" model="broker.calculator.line"><field name="calculator_id" ref="calc_1"/><field name="sequence">9</field><field name="name">AA Card</field><field name="kind">charge</field><field name="amount">0</field></record>
+    <record id="calc_1_pa" model="broker.calculator.line"><field name="calculator_id" ref="calc_1"/><field name="sequence">10</field><field name="name">Personal Accident</field><field name="kind">charge</field><field name="amount">0</field></record>
+    <record id="calc_1_pc" model="broker.calculator.line"><field name="calculator_id" ref="calc_1"/><field name="sequence">11</field><field name="name">Policy Charge</field><field name="kind">charge</field><field name="amount">0</field></record>
+
+    <record id="calc_15" model="broker.calculator"><field name="code">CALC15</field><field name="name">Private Vehicle (Comprehensive) - Minimum Premium</field></record>
+    <record id="calc_15_rate" model="broker.calculator.line"><field name="calculator_id" ref="calc_15"/><field name="name">Rate Percent (%)</field><field name="kind">rate</field></record>
+    <record id="calc_2" model="broker.calculator"><field name="code">CALC2</field><field name="name">Commercial Vehicle (Comprehensive)</field></record>
+    <record id="calc_2_rate" model="broker.calculator.line"><field name="calculator_id" ref="calc_2"/><field name="name">Rate Percent (%)</field><field name="kind">rate</field></record>
+    <record id="calc_28" model="broker.calculator"><field name="code">CALC28</field><field name="name">Commercial Vehicle (Comprehensive) - Minimum Premium</field></record>
+    <record id="calc_28_rate" model="broker.calculator.line"><field name="calculator_id" ref="calc_28"/><field name="name">Rate Percent (%)</field><field name="kind">rate</field></record>
+    <record id="calc_5" model="broker.calculator"><field name="code">CALC5</field><field name="name">Domestic Package Premium Calculator</field></record>
+    <record id="calc_5_rate" model="broker.calculator.line"><field name="calculator_id" ref="calc_5"/><field name="name">Rate Percent (%)</field><field name="kind">rate</field></record>
+    <record id="calc_6" model="broker.calculator"><field name="code">CALC6</field><field name="name">Fire Policy Premium Calculator</field></record>
+    <record id="calc_6_rate" model="broker.calculator.line"><field name="calculator_id" ref="calc_6"/><field name="name">Rate Percent (%)</field><field name="kind">rate</field></record>
+    <record id="calc_14" model="broker.calculator"><field name="code">CALC14</field><field name="name">Office Combined</field></record>
+    <record id="calc_14_rate" model="broker.calculator.line"><field name="calculator_id" ref="calc_14"/><field name="name">Rate Percent (%)</field><field name="kind">rate</field></record>
+
+</odoo>

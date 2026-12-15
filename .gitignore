@@ -1,0 +1,18 @@
+# Never commit
+.env
+config/odoo.conf
+backups/
+postgresql/
+*.mp4
+video_transcript*.txt
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.venv/
+venv/
+node_modules/
+*.log
+*.sql
+*.sql.gz
+.DS_Store

@@ -1,0 +1,38 @@
+services:
+  db:
+    image: postgres:16
+    container_name: insurance_postgres_database
+    environment:
+      - POSTGRES_USER=${POSTGRES_USER:-odoo}
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+      - POSTGRES_DB=${POSTGRES_DB:-insurance}
+    restart: "no"             # run as a service
+    volumes:
+      - ./postgresql:/var/lib/postgresql/data
+
+  odoo19:
+    image: odoo:19
+    container_name: insurance_odoo_platform
+    depends_on:
+      - db
+    ports:
+      - "${ODOO_PORT:-8889}:8069"
+    tty: true
+    environment:
+      - HOST=db
+      - USER=${POSTGRES_USER:-odoo}
+      - PASSWORD=${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+    volumes:
+      # Optional Odoo Community / Enterprise source trees (see README "Enterprise add-ons");
+      # unset them in .env to use the add-ons that ship inside the odoo:19 image.
+      - ${COMMUNITY_ADDONS:-./extra-addons}:/mnt/extra-addons
+      - ${ENTERPRISE_ADDONS:-./enterprise-addons}:/mnt/enterprise-addons
+      - ./custom_addons:/mnt/custom-addons
+      - ./config:/etc/odoo
+      - odoo-data:/var/lib/odoo
+    restart: "no"             # run as a service
+
+
+volumes:
+  odoo-data:
+    name: insurance_odoo-data

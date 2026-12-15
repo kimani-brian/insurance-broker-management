@@ -1,0 +1,503 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- ===== Policy (Policy Register) ===== -->
+    <record id="view_broker_policy_tree" model="ir.ui.view">
+        <field name="name">broker.policy.tree</field>
+        <field name="model">broker.policy</field>
+        <field name="arch" type="xml">
+            <list string="Policies" decoration-danger="policy_status in ('lapsed','cancelled','expired')"
+                  decoration-muted="policy_status == 'renewed'">
+                <field name="proposal_no"/>
+                <field name="policy_no"/>
+                <field name="client_id"/>
+                <field name="policy_class_id"/>
+                <field name="insurer_names"/>
+                <field name="branch_id"/>
+                <field name="date_from"/>
+                <field name="date_to"/>
+                <field name="renewal_date"/>
+                <field name="policy_status" widget="badge"/>
+                <field name="sum_insured" sum="Total"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_broker_policy_search" model="ir.ui.view">
+        <field name="name">broker.policy.search</field>
+        <field name="model">broker.policy</field>
+        <field name="arch" type="xml">
+            <search string="Find Policy">
+                <field name="proposal_no" string="Proposal No."/>
+                <field name="policy_no"/>
+                <field name="client_id"/>
+                <field name="insured_name"/>
+                <field name="policy_class_id"/>
+                <field name="branch_id"/>
+                <filter name="current" string="Current" domain="[('policy_status', '=', 'current')]"/>
+                <filter name="due_30" string="Renewal due in 30 days"
+                        domain="[('policy_status', '=', 'current'), ('renewal_date', '&lt;=', (context_today() + relativedelta(days=30)).strftime('%Y-%m-%d'))]"/>
+                <filter name="lapsed" string="Lapsed / Cancelled / Expired"
+                        domain="[('policy_status', 'in', ('lapsed', 'cancelled', 'expired'))]"/>
+                <group>
+                    <filter name="g_class" string="Policy Class" context="{'group_by': 'policy_class_id'}"/>
+                    <filter name="g_status" string="Status" context="{'group_by': 'policy_status'}"/>
+                    <filter name="g_branch" string="Branch" context="{'group_by': 'branch_id'}"/>
+                    <filter name="g_month" string="Renewal Month" context="{'group_by': 'renewal_date:month'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+    <record id="view_broker_policy_form" model="ir.ui.view">
+        <field name="name">broker.policy.form</field>
+        <field name="model">broker.policy</field>
+        <field name="arch" type="xml">
+            <form string="Policy Register">
+                <header>
+                    <button name="action_new_transaction" type="object" string="Policy Transactions: New" class="btn-primary"/>
+                    <button name="action_renew" type="object" string="Renew Policy"
+                            invisible="policy_status not in ('current', 'lapsed', 'expired')"/>
+                    <button name="action_view_items" type="object" string="Insured Items"/>
+                    <button name="action_create_standard_terms" type="object" string="Create Standard Headings"/>
+                    <button name="action_change_insurer" type="object" string="Change Insurer"/>
+                    <field name="policy_status" widget="statusbar" statusbar_visible="current,renewed,lapsed,cancelled"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button type="object" name="action_view_transactions" class="oe_stat_button" icon="fa-file-text-o">
+                            <field name="transaction_count" widget="statinfo" string="Transactions"/>
+                        </button>
+                    </div>
+                    <div class="oe_title">
+                        <label for="proposal_no"/>
+                        <h1><field name="proposal_no" readonly="1" placeholder="Generated on save"/></h1>
+                    </div>
+                    <group>
+                        <group string="Client / Policy Details">
+                            <field name="client_id" options="{'no_create': True}"/>
+                            <field name="insured_name"/>
+                            <field name="policy_no"/>
+                            <field name="policy_class_id" options="{'no_create': True}"/>
+                            <field name="class_code"/>
+                            <field name="sub_agent_id" options="{'no_create': True}"/>
+                            <field name="client_segment_id"/>
+                        </group>
+                        <group string="Insured's PIN and Occupation (where Client and Insured are different)">
+                            <field name="insured_pin"/>
+                            <field name="occupation"/>
+                            <field name="kyc_percent" string="Client KYC Data Compliant %"
+                                   decoration-danger="kyc_percent &lt; 80"/>
+                        </group>
+                        <group string="Policy Branch / Status">
+                            <field name="branch_id"/>
+                            <field name="dms_file_no" readonly="1"/>
+                            <field name="renewal_status_id"/>
+                            <field name="currency_id" groups="base.group_multi_currency"/>
+                        </group>
+                        <group string="Insurance Dates">
+                            <field name="date_from"/>
+                            <field name="date_to"/>
+                            <field name="cover_days"/>
+                            <field name="renewal_date"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Insured Items" name="items">
+                            <field name="item_ids" nolabel="1">
+                                <list editable="bottom">
+                                    <field name="item_id" options="{'no_quick_create': True}"/>
+                                    <field name="reg_number"/>
+                                    <field name="make_name"/>
+                                    <field name="model_name"/>
+                                    <field name="insured_value" sum="Sum Insured"/>
+                                </list>
+                            </field>
+                            <group><field name="sum_insured"/></group>
+                        </page>
+                        <page string="Insurance Company / Co-Insurance" name="insurers">
+                            <field name="insurer_line_ids" nolabel="1">
+                                <list editable="bottom">
+                                    <field name="insurer_id" options="{'no_create': True}"/>
+                                    <field name="insurer_code"/>
+                                    <field name="share_percent" sum="Total %"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Policy Terms" name="terms">
+                            <field name="terms_ids" nolabel="1">
+                                <list>
+                                    <field name="order_no"/>
+                                    <field name="name"/>
+                                    <field name="code"/>
+                                    <field name="layout"/>
+                                </list>
+                                <form>
+                                    <group>
+                                        <field name="name"/>
+                                        <field name="order_no"/>
+                                        <field name="code"/>
+                                        <field name="layout" widget="radio" options="{'horizontal': true}"/>
+                                    </group>
+                                    <field name="body"/>
+                                </form>
+                            </field>
+                            <button name="action_delete_terms" type="object" string="Delete All Headings"
+                                    class="btn-link" confirm="Delete all clause headings of this policy?"/>
+                        </page>
+                        <page string="Transactions" name="transactions">
+                            <field name="transaction_ids" nolabel="1" readonly="1">
+                                <list>
+                                    <field name="ref_no"/>
+                                    <field name="trans_date"/>
+                                    <field name="trans_type"/>
+                                    <field name="state"/>
+                                    <field name="due_premium"/>
+                                    <field name="amount_outstanding"/>
+                                    <field name="move_id"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="D.M.S." name="dms">
+                            <field name="attachment_ids" widget="many2many_binary" nolabel="1"/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+    <record id="action_broker_policy" model="ir.actions.act_window">
+        <field name="name">Policy Register</field>
+        <field name="res_model">broker.policy</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_broker_policy_search"/>
+        <field name="context">{'search_default_current': 1}</field>
+    </record>
+    <record id="action_broker_policy_renewals" model="ir.actions.act_window">
+        <field name="name">Renewal List (Policies Due for Renewal)</field>
+        <field name="res_model">broker.policy</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_broker_policy_search"/>
+        <field name="context">{'search_default_due_30': 1, 'search_default_g_month': 1}</field>
+    </record>
+    <record id="action_broker_policy_unrenewed" model="ir.actions.act_window">
+        <field name="name">Un-Renewed Policies List</field>
+        <field name="res_model">broker.policy</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('policy_status', 'in', ('lapsed', 'expired')), ('renewal_date', '&lt;', context_today().strftime('%Y-%m-%d'))]</field>
+    </record>
+    <record id="action_broker_policy_all" model="ir.actions.act_window">
+        <field name="name">Policies List</field>
+        <field name="res_model">broker.policy</field>
+        <field name="view_mode">list,form,pivot</field>
+        <field name="search_view_id" ref="view_broker_policy_search"/>
+    </record>
+
+    <record id="view_broker_change_insurer_form" model="ir.ui.view">
+        <field name="name">broker.change.insurer.wizard.form</field>
+        <field name="model">broker.change.insurer.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Change Insurer">
+                <group>
+                    <field name="policy_id" readonly="1"/>
+                    <field name="insurer_id"/>
+                    <field name="reason"/>
+                </group>
+                <footer>
+                    <button name="action_apply" type="object" string="Change Insurer" class="btn-primary"/>
+                    <button special="cancel" string="Close"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <!-- ===== Transaction ===== -->
+    <record id="view_broker_transaction_tree" model="ir.ui.view">
+        <field name="name">broker.transaction.tree</field>
+        <field name="model">broker.transaction</field>
+        <field name="arch" type="xml">
+            <list string="Policy Transactions"
+                  decoration-info="state in ('draft', 'passed')" decoration-muted="state == 'cancelled'">
+                <field name="ref_no"/>
+                <field name="trans_date"/>
+                <field name="client_id"/>
+                <field name="policy_id"/>
+                <field name="insurer_id"/>
+                <field name="trans_type"/>
+                <field name="note_type"/>
+                <field name="state" widget="badge"/>
+                <field name="basic_premium" sum="Basic"/>
+                <field name="due_premium" sum="Due"/>
+                <field name="net_premium" sum="Net"/>
+                <field name="amount_outstanding" sum="Outstanding"/>
+                <field name="passed_by"/>
+                <field name="approved_by"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_broker_transaction_search" model="ir.ui.view">
+        <field name="name">broker.transaction.search</field>
+        <field name="model">broker.transaction</field>
+        <field name="arch" type="xml">
+            <search string="Policy Transactions">
+                <field name="ref_no" string="Ref. No."/>
+                <field name="draft_ref"/>
+                <field name="client_id"/>
+                <field name="policy_id"/>
+                <field name="insurer_id"/>
+                <filter name="drafts" string="View Drafts (unapproved)" domain="[('state', 'in', ('draft', 'passed'))]"/>
+                <filter name="to_approve" string="Awaiting Approval" domain="[('state', '=', 'passed')]"/>
+                <filter name="approved" string="Approved" domain="[('state', '=', 'approved')]"/>
+                <filter name="debit" string="Debit Notes" domain="[('note_type', '=', 'debit')]"/>
+                <filter name="credit" string="Credit Notes" domain="[('note_type', '=', 'credit')]"/>
+                <filter name="unpaid" string="Outstanding premium" domain="[('move_id.amount_residual', '>', 0)]"/>
+                <group>
+                    <filter name="g_insurer" string="Insurer" context="{'group_by': 'insurer_id'}"/>
+                    <filter name="g_client" string="Client" context="{'group_by': 'client_id'}"/>
+                    <filter name="g_type" string="Type" context="{'group_by': 'trans_type'}"/>
+                    <filter name="g_month" string="Month" context="{'group_by': 'trans_date:month'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+    <record id="view_broker_transaction_form" model="ir.ui.view">
+        <field name="name">broker.transaction.form</field>
+        <field name="model">broker.transaction</field>
+        <field name="arch" type="xml">
+            <form string="Policy Transactions">
+                <header>
+                    <button name="action_mark_passed" type="object" string="Save &amp; Pass (Maker)"
+                            class="btn-primary" invisible="state != 'draft'"/>
+                    <button name="action_approve" type="object" string="Approve Txn."
+                            class="btn-primary" invisible="state != 'passed'"/>
+                    <button name="action_reject" type="object" string="Send Back" invisible="state != 'passed'"/>
+                    <button name="action_printing_options" type="object" string="Printing Options"/>
+                    <button name="action_detailed_calculator" type="object" string="Detailed Premium"
+                            invisible="state not in ('draft',)"/>
+                    <button name="action_premium_history" type="object" string="Premium History"/>
+                    <button name="action_open_policy" type="object" string="Go Back To Policy Register"/>
+                    <button name="action_cancel" type="object" string="Cancel" invisible="state in ('approved', 'cancelled')"/>
+                    <button name="action_reset_draft" type="object" string="Reset to Draft" invisible="state != 'cancelled'"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,passed,approved"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button type="object" name="action_view_debit_note" class="oe_stat_button" icon="fa-file-text-o"
+                                invisible="not move_id">
+                            <div class="o_stat_info">
+                                <field name="amount_outstanding" widget="monetary"/>
+                                <span class="o_stat_text">Outstanding</span>
+                            </div>
+                        </button>
+                        <button type="object" name="action_view_insurer_bills" class="oe_stat_button" icon="fa-building-o"
+                                invisible="not bill_ids">
+                            <div class="o_stat_info"><span class="o_stat_text">Insurer Debit Notes</span></div>
+                        </button>
+                    </div>
+                    <widget name="web_ribbon" title="NOT APPROVED" bg_color="text-bg-danger"
+                            invisible="state == 'approved'"/>
+                    <div class="oe_title">
+                        <label for="ref_no"/>
+                        <h1><field name="ref_no" readonly="1"/></h1>
+                    </div>
+                    <group>
+                        <group string="Policy Standard Details">
+                            <field name="policy_id" options="{'no_create': True}" readonly="state != 'draft'"/>
+                            <field name="client_id"/>
+                            <field name="proposal_no"/>
+                            <field name="policy_class_id"/>
+                            <field name="insurer_id"/>
+                        </group>
+                        <group string="Transaction Users">
+                            <field name="passed_by"/>
+                            <field name="approved_by" decoration-danger="not approved_by"/>
+                            <field name="draft_ref"/>
+                            <field name="move_id"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Transaction Type" name="transaction_type">
+                            <group>
+                                <group string="Transaction">
+                                    <field name="trans_date"/>
+                                    <field name="trans_type" readonly="state != 'draft'"/>
+                                    <field name="endorsement_type_id" invisible="trans_type != 'endorsement'"
+                                           options="{'no_create': True}"/>
+                                    <field name="note_type" widget="radio" options="{'horizontal': true}"/>
+                                    <field name="add_to_expected_endorsements"/>
+                                    <field name="cancels_cover" invisible="note_type != 'credit'"/>
+                                </group>
+                                <group string="Transaction Cover Dates">
+                                    <field name="date_from"/>
+                                    <field name="date_to"/>
+                                    <field name="cover_days"/>
+                                    <field name="renewal_date"/>
+                                </group>
+                                <group string="Transaction / Reference Numbers">
+                                    <field name="insurer_ref_no"/>
+                                    <field name="terms_format"/>
+                                </group>
+                                <group string="Group / Sub-Agent / Branch / Department">
+                                    <field name="sub_agent_id" options="{'no_create': True}"/>
+                                    <field name="client_segment_id"/>
+                                    <field name="branch_id"/>
+                                </group>
+                            </group>
+                        </page>
+                        <page string="Insured Items" name="insured_items">
+                            <field name="item_ids" nolabel="1">
+                                <list editable="bottom">
+                                    <field name="item_id" options="{'no_quick_create': True}"/>
+                                    <field name="reg_number"/>
+                                    <field name="make_name"/>
+                                    <field name="model_name"/>
+                                    <field name="body_type"/>
+                                    <field name="chassis_number"/>
+                                    <field name="windscreen_value" optional="show"/>
+                                    <field name="radio_value" optional="show"/>
+                                    <field name="insured_value" sum="Sum Insured"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Premium Computations" name="premium_computations">
+                            <group string="Premium Calculator Options">
+                                <field name="calculator" widget="radio"/>
+                            </group>
+                            <notebook>
+                                <page string="Show Premiums" name="show_premiums">
+                                    <group>
+                                        <group string="Sum Insured / Premium Rate / Currency Exchange Rate">
+                                            <field name="sum_insured"/>
+                                            <field name="exchange_rate"/>
+                                            <field name="rate_basis" widget="radio" options="{'horizontal': true}"/>
+                                            <field name="premium_rate" invisible="rate_basis == 'none'"/>
+                                        </group>
+                                        <group string="Basic / Annual Premium">
+                                            <field name="annual_premium"/>
+                                            <field name="pro_rate"/>
+                                            <field name="basic_premium" string="Basic / Renewal Premium"/>
+                                        </group>
+                                        <group string="Statutory Charges">
+                                            <field name="training_levy"/>
+                                            <field name="phcf"/>
+                                            <field name="charge_stamp_duty"/>
+                                            <field name="stamp_duty"/>
+                                        </group>
+                                        <group string="Additional Charges / Broker Discount">
+                                            <field name="other_charges"/>
+                                            <field name="policy_charges"/>
+                                            <field name="broker_discount"/>
+                                        </group>
+                                        <group string="Premium Amounts Payable">
+                                            <field name="due_premium" class="fw-bold"/>
+                                            <field name="net_premium" class="fw-bold"/>
+                                        </group>
+                                    </group>
+                                </page>
+                                <page string="Show Commissions" name="show_commissions">
+                                    <group>
+                                        <group string="Commission">
+                                            <field name="commission_rate"/>
+                                            <field name="commission_amount"/>
+                                            <field name="commission_wht"/>
+                                            <field name="net_commission"/>
+                                        </group>
+                                        <group string="Remittance">
+                                            <field name="due_premium"/>
+                                            <field name="net_premium" string="Net Premium (Due - Commission)"/>
+                                        </group>
+                                    </group>
+                                    <field name="commission_line_ids" nolabel="1" readonly="1">
+                                        <list>
+                                            <field name="insurer_id"/>
+                                            <field name="premium_base"/>
+                                            <field name="rate_percent"/>
+                                            <field name="commission_amount"/>
+                                            <field name="wht_amount"/>
+                                            <field name="net_commission"/>
+                                            <field name="state"/>
+                                        </list>
+                                    </field>
+                                </page>
+                            </notebook>
+                        </page>
+                        <page string="Invoice Details" name="invoice_details">
+                            <group>
+                                <field name="invoice_notes" placeholder="Bank details printed on the invoice"/>
+                            </group>
+                        </page>
+                        <page string="Premium Payment Plan" name="payment_plan">
+                            <field name="payment_plan_ids" nolabel="1">
+                                <list editable="bottom">
+                                    <field name="date"/>
+                                    <field name="amount" sum="Total"/>
+                                    <field name="paid"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+    <record id="action_broker_transaction" model="ir.actions.act_window">
+        <field name="name">Policy Transactions</field>
+        <field name="res_model">broker.transaction</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_broker_transaction_search"/>
+    </record>
+    <record id="action_broker_transaction_drafts" model="ir.actions.act_window">
+        <field name="name">Approvals List</field>
+        <field name="res_model">broker.transaction</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_broker_transaction_search"/>
+        <field name="context">{'search_default_drafts': 1}</field>
+    </record>
+    <record id="action_broker_nil_endorsements" model="ir.actions.act_window">
+        <field name="name">Nil Endorsements</field>
+        <field name="res_model">broker.transaction</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('trans_type', '=', 'endorsement'), ('is_nil', '=', True)]</field>
+        <field name="context">{'default_trans_type': 'endorsement'}</field>
+    </record>
+
+    <!-- ===== Printing Options wizard ===== -->
+    <record id="view_broker_printing_wizard_form" model="ir.ui.view">
+        <field name="name">broker.printing.wizard.form</field>
+        <field name="model">broker.printing.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Printing Options">
+                <group>
+                    <group string="Report To Print">
+                        <field name="transaction_id" readonly="1"/>
+                        <field name="report_type" widget="radio"/>
+                    </group>
+                    <group string="Copies">
+                        <field name="copy_type" widget="radio" invisible="report_type == 'risk_note'"/>
+                        <field name="show_copy_name" invisible="report_type == 'risk_note'"/>
+                    </group>
+                    <group string="Premium Tabulation">
+                        <field name="show_premium_breakdown"/>
+                        <field name="show_basic_breakdown"/>
+                        <field name="show_net_payable" invisible="report_type != 'risk_note'"/>
+                        <field name="show_rate_used"/>
+                    </group>
+                    <group string="Insured Items">
+                        <field name="insured_items_display" widget="radio"/>
+                        <field name="show_item_subtotals"/>
+                        <field name="show_total_sum_insured"/>
+                    </group>
+                    <group string="Policy Terms (Limits, Clauses Etc.)">
+                        <field name="show_terms" widget="radio" invisible="report_type == 'invoice'"/>
+                    </group>
+                </group>
+                <footer>
+                    <button name="action_preview" type="object" string="Preview" class="btn-primary"/>
+                    <button name="action_preview_items_only" type="object" string="Preview Insured Items Only"/>
+                    <button name="action_preview_terms_only" type="object" string="Preview Policy Terms Only"/>
+                    <button name="action_send_debit_note_email" type="object" string="Send Debit Note on Email"/>
+                    <button special="cancel" string="Close"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>

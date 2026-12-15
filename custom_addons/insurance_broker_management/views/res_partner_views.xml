@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_partner_form_broker" model="ir.ui.view">
+        <field name="name">res.partner.form.broker</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="base.view_partner_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//notebook" position="inside">
+                <page string="Insurance Broker / KYC" name="broker_kyc">
+                    <group>
+                        <group string="Broker Classification">
+                            <field name="is_broker_client"/>
+                            <field name="is_insurer"/>
+                            <field name="is_sub_agent"/>
+                            <field name="is_supplier_broker"/>
+                            <field name="broker_client_code"/>
+                            <field name="broker_insurer_code"/>
+                            <field name="dn_prefix" invisible="not is_insurer"/>
+                            <field name="broker_commission_mode" invisible="not is_insurer"/>
+                            <field name="broker_branch_id"/>
+                            <field name="client_segment_id"/>
+                            <field name="sub_agent_id"/>
+                            <field name="introduced_by_id"/>
+                        </group>
+                        <group string="KYC / Other Details (Kenya)">
+                            <field name="kyc_percent" readonly="1"/>
+                            <field name="pin_no"/>
+                            <field name="national_id"/>
+                            <field name="passport_no"/>
+                            <field name="broker_dob"/>
+                            <field name="occupation"/>
+                            <field name="broker_date_opened"/>
+                            <field name="broker_dms_file_no"/>
+                        </group>
+                    </group>
+                </page>
+            </xpath>
+        </field>
+    </record>
+</odoo>

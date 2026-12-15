@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="broker_report_risk_note" model="ir.actions.report">
+        <field name="name">Risk Note</field>
+        <field name="model">broker.transaction</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">insurance_broker_management.report_broker_document</field>
+        <field name="report_file">insurance_broker_management.report_broker_document</field>
+        <field name="binding_model_id" ref="model_broker_transaction"/>
+        <field name="binding_type">report</field>
+    </record>
+    <record id="broker_report_invoice_doc" model="ir.actions.report">
+        <field name="name">Broker Invoice</field>
+        <field name="model">broker.transaction</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">insurance_broker_management.report_broker_document</field>
+        <field name="report_file">insurance_broker_management.report_broker_document</field>
+        <field name="binding_model_id" ref="model_broker_transaction"/>
+        <field name="binding_type">report</field>
+    </record>
+    <record id="broker_report_debit_note_doc" model="ir.actions.report">
+        <field name="name">Debit Note (Broker)</field>
+        <field name="model">broker.transaction</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">insurance_broker_management.report_broker_document</field>
+        <field name="report_file">insurance_broker_management.report_broker_document</field>
+        <field name="binding_model_id" ref="model_broker_transaction"/>
+        <field name="binding_type">report</field>
+    </record>
+    <record id="broker_mail_template_debit_note" model="mail.template">
+        <field name="name">Debit Note Email</field>
+        <field name="model_id" ref="account.model_account_move"/>
+        <field name="subject">Debit Note {{ object.ref or object.name }} - {{ object.company_id.name }}</field>
+        <field name="body_html"><![CDATA[
+            <p>Dear {{ object.partner_id.name }},</p>
+            <p>Please find attached your debit note <strong>{{ object.ref or object.name }}</strong>
+            totalling <strong>{{ object.amount_total }}</strong>.</p>
+            <p>Accounts due on demand. Bank details are printed on the attached debit note.</p>
+            <p>Regards,<br/>{{ object.company_id.name }}</p>
+        ]]></field>
+        <field name="auto_delete" eval="True"/>
+    </record>
+</odoo>

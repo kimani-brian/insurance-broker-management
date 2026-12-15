@@ -1,0 +1,136 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_broker_receipt_search" model="ir.ui.view">
+        <field name="name">broker.receipt.search</field>
+        <field name="model">broker.receipt</field>
+        <field name="arch" type="xml">
+            <search string="Receipts">
+                <field name="name" string="Receipt No."/>
+                <field name="partner_id"/>
+                <field name="mode_ref"/>
+                <filter name="unallocated" string="Unallocated" domain="[('unallocated', '>', 0), ('state', '!=', 'cancelled')]"/>
+                <filter name="to_approve" string="Awaiting approval" domain="[('state', 'in', ('draft', 'passed'))]"/>
+                <filter name="approved" string="Approved" domain="[('state', '=', 'approved')]"/>
+                <group>
+                    <filter name="g_type" string="Receipt Type" context="{'group_by': 'receipt_type'}"/>
+                    <filter name="g_journal" string="GL Account" context="{'group_by': 'journal_id'}"/>
+                    <filter name="g_month" string="Month" context="{'group_by': 'date:month'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+    <record id="view_broker_payment_search" model="ir.ui.view">
+        <field name="name">broker.payment.search</field>
+        <field name="model">broker.payment</field>
+        <field name="arch" type="xml">
+            <search string="Payments">
+                <field name="name" string="Payment No."/>
+                <field name="partner_id"/>
+                <field name="insurer_id"/>
+                <filter name="to_approve" string="Awaiting approval" domain="[('state', 'in', ('draft', 'passed'))]"/>
+                <filter name="approved" string="Approved" domain="[('state', '=', 'approved')]"/>
+                <group>
+                    <filter name="g_type" string="Payment Type" context="{'group_by': 'payee_type'}"/>
+                    <filter name="g_insurer" string="Insurer" context="{'group_by': 'insurer_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+    <record id="action_broker_receipt_verify" model="ir.actions.act_window">
+        <field name="name">Verify Receipts Allocations</field>
+        <field name="res_model">broker.receipt</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_broker_receipt_search"/>
+        <field name="context">{'search_default_unallocated': 1}</field>
+    </record>
+    <record id="action_broker_receipt_pdc" model="ir.actions.act_window">
+        <field name="name">Post Dated Cheques (Receipts)</field>
+        <field name="res_model">broker.receipt</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('payment_mode_id.code', 'in', ('PYM2', 'PYM18')), ('date', '>', context_today().strftime('%Y-%m-%d'))]</field>
+    </record>
+    <record id="action_broker_payment_pdc" model="ir.actions.act_window">
+        <field name="name">Post Dated Cheques (Payments)</field>
+        <field name="res_model">broker.payment</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('payment_mode_id.code', 'in', ('PYM2', 'PYM18')), ('date', '>', context_today().strftime('%Y-%m-%d'))]</field>
+    </record>
+    <record id="view_broker_remittance_line_tree" model="ir.ui.view">
+        <field name="name">broker.remittance.line.tree</field>
+        <field name="model">broker.remittance.line</field>
+        <field name="arch" type="xml">
+            <list string="Remittance Schedule Transactions" create="0">
+                <field name="schedule_id"/>
+                <field name="bill_id"/>
+                <field name="client_id"/>
+                <field name="paid_amount" sum="Paid"/>
+                <field name="commission_amount" sum="Retained"/>
+                <field name="wht_amount" sum="WHT"/>
+                <field name="remit_amount" sum="Remitted"/>
+            </list>
+        </field>
+    </record>
+    <record id="action_broker_remittance_line" model="ir.actions.act_window">
+        <field name="name">Remittance Schedule Transactions</field>
+        <field name="res_model">broker.remittance.line</field>
+        <field name="view_mode">list</field>
+    </record>
+    <record id="action_broker_payment_pay_insurer" model="ir.actions.act_window">
+        <field name="name">Insurer Debit Notes (Payable)</field>
+        <field name="res_model">account.move</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('move_type', 'in', ('in_invoice', 'in_refund')), ('broker_transaction_id', '!=', False)]</field>
+        <field name="context">{'default_move_type': 'in_invoice'}</field>
+    </record>
+    <record id="view_broker_commission_search" model="ir.ui.view">
+        <field name="name">broker.commission.line.search</field>
+        <field name="model">broker.commission.line</field>
+        <field name="arch" type="xml">
+            <search string="Commissions">
+                <field name="insurer_id"/>
+                <field name="transaction_id"/>
+                <filter name="booked" string="Expected (to invoice)" domain="[('state', '=', 'booked')]"/>
+                <filter name="invoiced" string="Invoiced" domain="[('state', '=', 'invoiced')]"/>
+                <filter name="retained" string="Retained" domain="[('state', '=', 'retained')]"/>
+                <group>
+                    <filter name="g_insurer" string="Insurer" context="{'group_by': 'insurer_id'}"/>
+                    <filter name="g_state" string="Status" context="{'group_by': 'state'}"/>
+                    <filter name="g_month" string="Month" context="{'group_by': 'trans_date:month'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+    <record id="action_broker_commission_expected" model="ir.actions.act_window">
+        <field name="name">Expected Commissions List</field>
+        <field name="res_model">broker.commission.line</field>
+        <field name="view_mode">list,pivot</field>
+        <field name="search_view_id" ref="view_broker_commission_search"/>
+        <field name="context">{'search_default_booked': 1, 'search_default_g_insurer': 1}</field>
+    </record>
+    <record id="action_broker_commission_received" model="ir.actions.act_window">
+        <field name="name">Received Commissions List</field>
+        <field name="res_model">broker.commission.line</field>
+        <field name="view_mode">list,pivot</field>
+        <field name="domain">['|', ('state', '=', 'retained'), ('invoice_payment_state', 'in', ('paid', 'in_payment'))]</field>
+    </record>
+    <record id="action_broker_commission_all" model="ir.actions.act_window">
+        <field name="name">Booked Business Commissions</field>
+        <field name="res_model">broker.commission.line</field>
+        <field name="view_mode">list,form,pivot</field>
+        <field name="search_view_id" ref="view_broker_commission_search"/>
+    </record>
+    <record id="action_broker_receipt_pending" model="ir.actions.act_window">
+        <field name="name">Approvals List (Receipts)</field>
+        <field name="res_model">broker.receipt</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_broker_receipt_search"/>
+        <field name="context">{'search_default_to_approve': 1}</field>
+    </record>
+    <record id="action_broker_payment_pending" model="ir.actions.act_window">
+        <field name="name">Approvals List (Payments)</field>
+        <field name="res_model">broker.payment</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_broker_payment_search"/>
+        <field name="context">{'search_default_to_approve': 1}</field>
+    </record>
+</odoo>

@@ -1,0 +1,184 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Simple masters: one generic list+form each -->
+    <record id="view_broker_corporate_type_tree" model="ir.ui.view">
+        <field name="name">broker.corporate.type.tree</field>
+        <field name="model">broker.corporate.type</field>
+        <field name="arch" type="xml"><list editable="bottom"><field name="name"/><field name="active" column_invisible="1"/></list></field>
+    </record>
+    <record id="action_broker_corporate_type" model="ir.actions.act_window">
+        <field name="name">Clients' Corporate Types</field>
+        <field name="res_model">broker.corporate.type</field>
+        <field name="view_mode">list</field>
+    </record>
+    <record id="view_broker_client_division_tree" model="ir.ui.view">
+        <field name="name">broker.client.division.tree</field>
+        <field name="model">broker.client.division</field>
+        <field name="arch" type="xml"><list editable="bottom"><field name="name"/></list></field>
+    </record>
+    <record id="action_broker_client_division" model="ir.actions.act_window">
+        <field name="name">Clients' Divisions / Categories</field>
+        <field name="res_model">broker.client.division</field>
+        <field name="view_mode">list</field>
+    </record>
+    <record id="view_broker_endorsement_type_tree" model="ir.ui.view">
+        <field name="name">broker.endorsement.type.tree</field>
+        <field name="model">broker.endorsement.type</field>
+        <field name="arch" type="xml"><list editable="bottom"><field name="sequence" widget="handle"/><field name="name"/><field name="is_nil"/></list></field>
+    </record>
+    <record id="action_broker_endorsement_type" model="ir.actions.act_window">
+        <field name="name">Endorsement Types</field>
+        <field name="res_model">broker.endorsement.type</field>
+        <field name="view_mode">list</field>
+    </record>
+    <record id="view_broker_renewal_status_tree" model="ir.ui.view">
+        <field name="name">broker.renewal.status.tree</field>
+        <field name="model">broker.renewal.status</field>
+        <field name="arch" type="xml"><list editable="bottom"><field name="sequence" widget="handle"/><field name="name"/><field name="is_final"/></list></field>
+    </record>
+    <record id="action_broker_renewal_status" model="ir.actions.act_window">
+        <field name="name">Renewal Status Definitions</field>
+        <field name="res_model">broker.renewal.status</field>
+        <field name="view_mode">list</field>
+    </record>
+    <record id="view_broker_fleet_tree" model="ir.ui.view">
+        <field name="name">broker.vehicle.fleet.tree</field>
+        <field name="model">broker.vehicle.fleet</field>
+        <field name="arch" type="xml"><list><field name="name"/><field name="client_id"/></list></field>
+    </record>
+    <record id="view_broker_fleet_form" model="ir.ui.view">
+        <field name="name">broker.vehicle.fleet.form</field>
+        <field name="model">broker.vehicle.fleet</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <group><field name="name"/><field name="client_id"/></group>
+                    <field name="vehicle_ids"><list><field name="reg_number"/><field name="make_id"/><field name="model"/><field name="value"/></list></field>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="action_broker_fleet" model="ir.actions.act_window">
+        <field name="name">Motor Vehicle Fleets</field>
+        <field name="res_model">broker.vehicle.fleet</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <!-- Standard clause headings -->
+    <record id="view_broker_terms_template_tree" model="ir.ui.view">
+        <field name="name">broker.terms.template.tree</field>
+        <field name="model">broker.terms.template</field>
+        <field name="arch" type="xml"><list><field name="policy_class_id"/><field name="order_no"/><field name="name"/><field name="layout"/></list></field>
+    </record>
+    <record id="view_broker_terms_template_form" model="ir.ui.view">
+        <field name="name">broker.terms.template.form</field>
+        <field name="model">broker.terms.template</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <group>
+                        <field name="name"/><field name="order_no"/><field name="policy_class_id"/>
+                        <field name="layout" widget="radio" options="{'horizontal': true}"/>
+                    </group>
+                    <field name="body"/>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="action_broker_terms_template" model="ir.actions.act_window">
+        <field name="name">Policy Clauses Headings</field>
+        <field name="res_model">broker.terms.template</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <!-- Premium calculators -->
+    <record id="view_broker_calculator_tree" model="ir.ui.view">
+        <field name="name">broker.calculator.tree</field>
+        <field name="model">broker.calculator</field>
+        <field name="arch" type="xml"><list><field name="code"/><field name="name"/></list></field>
+    </record>
+    <record id="view_broker_calculator_form" model="ir.ui.view">
+        <field name="name">broker.calculator.form</field>
+        <field name="model">broker.calculator</field>
+        <field name="arch" type="xml">
+            <form string="Premium Calculator">
+                <sheet>
+                    <group><field name="code"/><field name="name"/></group>
+                    <field name="line_ids">
+                        <list editable="bottom">
+                            <field name="sequence" widget="handle"/>
+                            <field name="name"/>
+                            <field name="kind"/>
+                            <field name="base"/>
+                            <field name="rate"/>
+                            <field name="amount"/>
+                            <field name="selected_default"/>
+                        </list>
+                    </field>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="action_broker_calculator" model="ir.actions.act_window">
+        <field name="name">Premium Calculators</field>
+        <field name="res_model">broker.calculator</field>
+        <field name="view_mode">list,form</field>
+    </record>
+    <record id="view_broker_calculator_wizard_form" model="ir.ui.view">
+        <field name="name">broker.calculator.wizard.form</field>
+        <field name="model">broker.calculator.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Detailed Premium Calculator">
+                <group>
+                    <group>
+                        <field name="transaction_id" readonly="1"/>
+                        <field name="calculator_id" options="{'no_create': True}"/>
+                    </group>
+                    <group string="SUM INSURED">
+                        <field name="sum_insured"/>
+                        <field name="windscreen_value"/>
+                        <field name="radio_value"/>
+                    </group>
+                </group>
+                <field name="line_ids" nolabel="1">
+                    <list editable="bottom" create="0" delete="0">
+                        <field name="selected"/>
+                        <field name="name" readonly="1"/>
+                        <field name="kind" readonly="1"/>
+                        <field name="base_value" readonly="1"/>
+                        <field name="rate"/>
+                        <field name="amount"/>
+                        <field name="line_premium" readonly="1"/>
+                    </list>
+                </field>
+                <group>
+                    <group>
+                        <field name="main_premium"/>
+                        <field name="additions"/>
+                        <field name="deductions"/>
+                    </group>
+                    <group>
+                        <field name="basic_premium" class="fw-bold"/>
+                        <field name="flat_charges"/>
+                    </group>
+                </group>
+                <footer>
+                    <button name="action_update_premiums" type="object" string="Update Premiums" class="btn-primary"/>
+                    <button special="cancel" string="Close"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <!-- Branches/segments/classes/makes/vehicles/items/family: keep existing records in broker_views.xml -->
+    <record id="view_broker_commission_rate_tree" model="ir.ui.view">
+        <field name="name">broker.commission.rate.tree</field>
+        <field name="model">broker.commission.rate</field>
+        <field name="arch" type="xml"><list editable="bottom"><field name="insurer_id"/><field name="policy_class_id"/><field name="rate"/></list></field>
+    </record>
+    <record id="action_broker_commission_rate" model="ir.actions.act_window">
+        <field name="name">Commission Rates (Insurer x Policy Class)</field>
+        <field name="res_model">broker.commission.rate</field>
+        <field name="view_mode">list</field>
+    </record>
+</odoo>

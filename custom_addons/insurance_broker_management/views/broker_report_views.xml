@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- ===== Report parameter wizard ===== -->
+    <record id="view_broker_report_wizard_form" model="ir.ui.view">
+        <field name="name">broker.report.wizard.form</field>
+        <field name="model">broker.report.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Broker Report">
+                <group>
+                    <group string="Report">
+                        <field name="report_type"/>
+                    </group>
+                    <group string="Search Options">
+                        <field name="search_by"/>
+                        <field name="partner_id"/>
+                        <field name="insurer_scope" widget="radio" invisible="report_type != 'insurer_statement'"/>
+                        <field name="insurer_id" invisible="insurer_scope == 'all' and report_type == 'insurer_statement'"/>
+                        <field name="branch_id"/>
+                        <field name="policy_class_id"/>
+                    </group>
+                    <group string="Date Range">
+                        <field name="date_from"/>
+                        <field name="date_to"/>
+                    </group>
+                    <group string="Display Options">
+                        <field name="display_option"/>
+                        <field name="balances_to_show"/>
+                        <field name="statement_format"/>
+                        <field name="show_policy_count_per_class"/>
+                    </group>
+                </group>
+                <footer>
+                    <button name="action_view_report" type="object" string="View Report" class="btn-primary"/>
+                    <button special="cancel" string="Close"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+    <record id="action_broker_report_wizard" model="ir.actions.act_window">
+        <field name="name">Reports</field>
+        <field name="res_model">broker.report.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+    <!-- ===== Dashboard ===== -->
+    <record id="view_broker_dashboard_form" model="ir.ui.view">
+        <field name="name">broker.dashboard.form</field>
+        <field name="model">broker.dashboard</field>
+        <field name="arch" type="xml">
+            <form string="Dashboard">
+                <div class="oe_button_box" name="button_box">
+                    <button type="action" name="%(action_broker_transaction)d" class="oe_stat_button" icon="fa-check">
+                        <field name="pending_approvals_count" widget="statinfo" string="Awaiting Approval"/>
+                    </button>
+                    <button type="action" name="%(action_broker_policy_renewals)d" class="oe_stat_button" icon="fa-refresh">
+                        <field name="renewals_30d_count" widget="statinfo" string="Renewals (30 days)"/>
+                    </button>
+                    <button type="action" name="%(action_broker_receipt)d" class="oe_stat_button" icon="fa-money">
+                        <field name="unallocated_receipts_count" widget="statinfo" string="Unallocated Receipts"/>
+                    </button>
+                    <button type="action" name="%(action_broker_receipt)d" class="oe_stat_button" icon="fa-warning">
+                        <field name="kyc_low_count" widget="statinfo" string="Clients KYC &lt; 80%"/>
+                    </button>
+                </div>
+                <sheet>
+                    <group>
+                        <group string="Outstanding Premiums (Open Debit Notes)">
+                            <field name="open_debit_total" readonly="1"/>
+                        </group>
+                        <group string="Commissions Booked (Total Income)">
+                            <field name="commissions_booked_total" readonly="1"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="action_broker_dashboard" model="ir.actions.act_window">
+        <field name="name">Dashboard</field>
+        <field name="res_model">broker.dashboard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+    <!-- ===== Coming-soon placeholder ===== -->
+    <record id="view_broker_coming_soon_form" model="ir.ui.view">
+        <field name="name">broker.coming.soon.form</field>
+        <field name="model">broker.coming.soon</field>
+        <field name="arch" type="xml">
+            <form string="Coming Soon">
+                <sheet>
+                    <div class="alert alert-info" role="alert">
+                        <p><field name="message"/></p>
+                    </div>
+                </sheet>
+                <footer>
+                    <button special="cancel" string="Close"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+    <record id="action_broker_coming_soon" model="ir.actions.act_window">
+        <field name="name">Coming Soon</field>
+        <field name="res_model">broker.coming.soon</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+</odoo>

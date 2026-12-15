@@ -1,0 +1,8 @@
+# Copy to config/odoo.conf and replace the secrets. config/odoo.conf is git-ignored.
+[options]
+addons_path = /mnt/extra-addons,/mnt/enterprise-addons,/mnt/custom-addons
+admin_passwd = change-me-too
+db_host = insurance_postgres_database
+db_port = 5432
+db_user = odoo
+db_password = change-me
