@@ -44,23 +44,35 @@ The module does steps 0.1–0.3 for you on install. Verify, then do 0.4–0.6.
    * Numbering: Settings → Technical → Sequences → *Debit Notes (global counter)* / *Credit Notes (global counter)* — set the *Next
      Number* to continue the broker's series (e.g. 4473 / 1004).
 
-## 1. Clients (Underwriting → Clients Information)
+## 1. Home (the Dashboard)
+
+Clicking the **Insurance Broker** tile opens the Dashboard, and the top menu bar appears above it:
+
+* stat buttons — *Awaiting Approval*, *Renewals (30 days)*, *Unallocated Receipts*, *Clients KYC < 80%*;
+* *Outstanding Premiums* (open debit notes) and *Commissions Booked* (income booked so far);
+* **Start here** — 1. Client · 2. Policy · 3. Transaction · 4. Receipt · 5. Payment, the order of the
+  everyday flow.
+
+Everything else is in the top menu (Dashboard · System Utilities · Underwriting · Accounting · Reports ·
+Claims Mgt. · Medical Fund Mgt. · Business Dev. · CRM System · Document Mgt. · WageNet · System Admin).
+
+## 2. Clients (Underwriting → Clients Information)
 New → name, contacts, **Client Type** (individual/corporate), PIN, ID, DOB, Branch, Segment, Sub Agent. `ClientID` (letter + 4 digits,
 e.g. `F0011`) and the DMS file `EF####` are generated. The banner shows **KYC Data Compliant %** (red below 80%). Smart buttons:
 **Client's Account** (statement), Policies, Insured Items, Receipts. System Utilities → *Search Engine* searches name / account no. / PIN.
 
-## 2. Insured items and vehicles
+## 3. Insured items and vehicles
 *Motor Vehicles* → reg, make, model, body, chassis, engine, fuel, seats, CC, tonnage, year, value, windscreen, radio, accessories, fleet,
 logbook. *Insured Items* → client + description + type (Motor / General / Family) + vehicle + sum insured (`ITEMS####`).
 *Family Members*: principal `ME##`, spouse/dependants `FM##`, groups.
 
-## 3. Policy Register (new business only)
+## 4. Policy Register (new business only)
 Underwriting → Policy Register → New: client, class, insurer(s) (co-insurance shares must total 100%), branch, dates
 (**Cover Days** and **Renewal Date** compute; Date To defaults to one year), insured items with values.
 **Proposal No.** = `class/year/month/seq`, DMS file number generated. Buttons: **Create Standard Headings** (then edit each clause under
 *Policy Terms*), **Change Insurer**, **Insured Items**, **Policy Transactions: New**, **Renew Policy**.
 
-## 4. Policy Transactions
+## 5. Policy Transactions
 *New business*: Policy Register → *Policy Transactions: New*. *Renewal* (no re-registration): open the policy → **Renew Policy**
 (copies the last premium, next cover period; **no stamp duty**). *Endorsement / credit note*: Policy Transactions → New →
 type *Endorsement*, endorsement type, *Credit Note* (tick *This credit note cancels cover* to cancel the policy).
@@ -78,7 +90,7 @@ the insurer debit note(s). *Send Back* returns a passed transaction to draft. Sm
 **Insurer Debit Notes**. *Printing Options*: Debit Note / Risk Note / Invoice, copy, breakdown, items, terms; **Preview** (PDF),
 *Preview Insured Items Only*, *Preview Policy Terms Only*, *Send Debit Note on Email*. The Invoice prints "HOW TO PAY" bank details.
 
-## 5. Money
+## 6. Money
 ### 5.1 Receipts (Accounting → Receipts)
 Type (*From a Client*, Commission, From an Insurer, Excess, Fund, Other) · client · date · narration · amount · payment mode +
 M-Pesa/bank code · **GL Account** (defaults: premium → *NCBA - Premiums*, commission → *NCBA MAIN*; a client premium cannot be
@@ -101,7 +113,7 @@ Retained-mode insurers: commission is income at approval. Invoiced-mode insurers
 invoice (commission less WHT) and a **Commission receipt** (type *Commission*) settles it. *Booked Commissions* shows expected / invoiced /
 retained lines.
 
-## 6. Reports (Reports menu; each opens a parameter form → **View Report**, PDF)
+## 7. Reports (Reports menu; each opens a parameter form → **View Report**, PDF)
 Clients: Clients Statement (BF + DN/CN/PA/RE rows), Debtors (ageing + unallocated credit), KYC compliance.
 Insurers: **Insurer Statement** (summarized/detailed, one/all insurers, ageing). Production List (grouped by branch, credit notes negative,
 Branch / Currency totals), Booked Business Commissions (14 Birthmark columns), Expected / Received commissions, Receipts List
@@ -110,12 +122,12 @@ and Spread of Business, Daily Analysis.
 Accounting Reports use Odoo's own engine: **Trial Balance, Profit & Loss, Balance Sheet, General Ledger (Account Breakdown), Partner Ledger,
 Journal Audit, Aged Receivable/Payable, Bank Reconciliation, Customer follow-ups**.
 
-## 7. Suite (module `insurance_broker_suite`)
+## 8. Suite (module `insurance_broker_suite`)
 Business Dev. / CRM System → Odoo CRM pipeline; Document Mgt.(DMS) → Odoo Documents; WageNet(Payroll) → Staff Members, Monthly Payroll
 Schedule (payslip batches post to the GL via payroll accounting), Salary Rules (Kenyan rules from `l10n_ke_hr_payroll`).
 *Claims Mgt.* and *Medical Fund Mgt.* are placeholders: no screens were demonstrated (discovery pending).
 
-## 8. Troubleshooting
+## 9. Troubleshooting
 | Symptom | Cause / fix |
 |---|---|
 | No *Insurance Broker* tile | user lacks a broker group (§0.4) |

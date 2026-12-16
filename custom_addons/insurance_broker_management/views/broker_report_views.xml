@@ -48,22 +48,26 @@
         <field name="name">broker.dashboard.form</field>
         <field name="model">broker.dashboard</field>
         <field name="arch" type="xml">
-            <form string="Dashboard">
-                <div class="oe_button_box" name="button_box">
-                    <button type="action" name="%(action_broker_transaction)d" class="oe_stat_button" icon="fa-check">
-                        <field name="pending_approvals_count" widget="statinfo" string="Awaiting Approval"/>
-                    </button>
-                    <button type="action" name="%(action_broker_policy_renewals)d" class="oe_stat_button" icon="fa-refresh">
-                        <field name="renewals_30d_count" widget="statinfo" string="Renewals (30 days)"/>
-                    </button>
-                    <button type="action" name="%(action_broker_receipt)d" class="oe_stat_button" icon="fa-money">
-                        <field name="unallocated_receipts_count" widget="statinfo" string="Unallocated Receipts"/>
-                    </button>
-                    <button type="action" name="%(action_broker_receipt)d" class="oe_stat_button" icon="fa-warning">
-                        <field name="kyc_low_count" widget="statinfo" string="Clients KYC &lt; 80%"/>
-                    </button>
-                </div>
+            <form string="Insurance Broker" create="false" edit="false" delete="false">
                 <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button type="action" name="%(action_broker_transaction_drafts)d" class="oe_stat_button" icon="fa-check">
+                            <field name="pending_approvals_count" widget="statinfo" string="Awaiting Approval"/>
+                        </button>
+                        <button type="action" name="%(action_broker_policy_renewals)d" class="oe_stat_button" icon="fa-refresh">
+                            <field name="renewals_30d_count" widget="statinfo" string="Renewals (30 days)"/>
+                        </button>
+                        <button type="action" name="%(action_broker_receipt)d" class="oe_stat_button" icon="fa-money">
+                            <field name="unallocated_receipts_count" widget="statinfo" string="Unallocated Receipts"/>
+                        </button>
+                        <button type="action" name="%(action_broker_client)d" class="oe_stat_button" icon="fa-warning">
+                            <field name="kyc_low_count" widget="statinfo" string="Clients KYC &lt; 80%"/>
+                        </button>
+                    </div>
+                    <div class="oe_title">
+                        <h1>Insurance Broker</h1>
+                        <h3 class="text-muted">Clients, policies, premium money and commissions — Kenya</h3>
+                    </div>
                     <group>
                         <group string="Outstanding Premiums (Open Debit Notes)">
                             <field name="open_debit_total" readonly="1"/>
@@ -72,15 +76,37 @@
                             <field name="commissions_booked_total" readonly="1"/>
                         </group>
                     </group>
+                    <div class="mt-3" name="quick_actions">
+                        <h4>Start here</h4>
+                        <div class="d-flex flex-wrap gap-2">
+                            <button type="action" name="%(action_broker_client)d" string="1. Client" class="btn btn-secondary"/>
+                            <button type="action" name="%(action_broker_policy)d" string="2. Policy" class="btn btn-secondary"/>
+                            <button type="action" name="%(action_broker_transaction)d" string="3. Transaction" class="btn btn-secondary"/>
+                            <button type="action" name="%(action_broker_receipt)d" string="4. Receipt" class="btn btn-secondary"/>
+                            <button type="action" name="%(action_broker_payment)d" string="5. Payment" class="btn btn-secondary"/>
+                        </div>
+                        <p class="text-muted mt-2">
+                            A maker saves and passes; a <b>different</b> user approves. Documents and
+                            accounting entries are created on approval only.
+                        </p>
+                    </div>
+                    <div class="mt-2" name="menus_hint">
+                        <p class="text-muted">
+                            Everything else is in the top menu:
+                            <b>Underwriting</b> (masters, policy register, transactions),
+                            <b>Accounting</b> (receipts, payments, remittance, commissions),
+                            <b>Reports</b> (statements, production, IRA) and <b>System Admin</b>.
+                        </p>
+                    </div>
                 </sheet>
             </form>
         </field>
     </record>
     <record id="action_broker_dashboard" model="ir.actions.act_window">
-        <field name="name">Dashboard</field>
+        <field name="name">Insurance Broker</field>
         <field name="res_model">broker.dashboard</field>
         <field name="view_mode">form</field>
-        <field name="target">new</field>
+        <field name="target">current</field>
     </record>
 
     <!-- ===== Coming-soon placeholder ===== -->

@@ -7,6 +7,7 @@ class BrokerDashboard(models.TransientModel):
     _name = "broker.dashboard"
     _description = "Insurance Broker Dashboard"
 
+    name = fields.Char(default="Dashboard", readonly=True)
     kyc_low_count = fields.Integer(compute="_compute_counts")
     pending_approvals_count = fields.Integer(compute="_compute_counts")
     renewals_30d_count = fields.Integer(compute="_compute_counts")
