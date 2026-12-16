@@ -18,6 +18,11 @@
 > separate credit-note counter; credit notes are shown **negative** in Production/Commission/IRA; Birthmark allows Approved By = Passed By (our
 > maker–checker is stricter and switchable); the 50:00–60:00 remittance Excel formula is `(paid−40)/1.0045×10%×0.95` = commission less 5% WHT.
 > Accounting is booked as a broker (premium = pass-through, commission = income): see `docs/ACCOUNTING_DESIGN.md`.
+>
+> **Scope decision 16 Dec 2026.** The build is insurance management only: Underwriting, Accounting, Reports,
+> System Utilities and System Admin. The Claims, Medical Fund, WageNet (Payroll), Document Mgt. (DMS), CRM
+> System and Business Dev. menus were opened in the recording but no screen was ever shown; they are recorded
+> in `docs/SCREENS_FIELDS_REPORTS.md` as evidence and are **not** implemented or wired to other Odoo apps.
 
 **Evidence tags:** `[VID t=mm:ss]` directly observed in the recording (timestamp = video time) · `[CALC]` derived arithmetic verified against on-screen figures · `[INFERRED]` standard broker practice inferred from observed screens — must be confirmed · `[GAP]` never shown in the video — must not be built on assumption · `[DECISION]` requires named sign-off (§17). Requirement IDs `FR-*` are normative for traceability. Personal data in the demo (real client names/phones/IDs) is redacted in this PRD except record codes needed as test vectors.
 

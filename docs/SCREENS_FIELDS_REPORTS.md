@@ -1,7 +1,8 @@
 # Birthmark9 → Odoo 19: Screens, Fields and Reports (master functional spec)
 
 Client: Your Broker Ltd (Nairobi). Legacy system: **Birthmark Insurance System v9.0** ("Birthmark9").
-Target: Odoo 19 modules `insurance_broker_management` (core) and `insurance_broker_suite` (CRM / Documents / Payroll bridge).
+Target: Odoo 19 module `insurance_broker_management` only. The short-lived `insurance_broker_suite`
+bridge (CRM / Documents / Payroll) was dropped on 16 Dec 2026 — see §0.3.
 Built from: six analyst reports of the screen-share recording (`docs/video/part_1…part_6`), the older `prd.md`, and a read of the Odoo module source (models, views, menus, reports, `tests/test_broker_flow.py`).
 
 Use this document as the single functional spec for developers and QA. Every Birthmark screen is mapped to an Odoo screen/field, every difference is listed in §7 (gap analysis), and every calculation has a test reference in §5.
@@ -39,7 +40,15 @@ Times: P1–P4 use `mm:ss` (video time), P5–P6 use `hh:mm:ss`. Example `(P3 36
 
 Mandatory fields: Birthmark rarely shows `*`. Only the Family principal form (Member Name, Family Name, Date Of Birth), the Transaction Date (red `*` when blank) and the Client form in Add mode (Name, DateOpened: red labels) show it. Everywhere else the column "Mandatory?" says `NOT SHOWN`.
 
-### 0.3 Redaction note
+### 0.3 Scope note (16 Dec 2026)
+
+This document records **everything** observed, including menus that were opened but never demonstrated
+(Claims Mgt., Medical Fund Mgt., WageNet(Payroll), Document Mgt.(DMS), CRM System, Business Dev.,
+Resources). The **build** is limited to insurance management: §2.1, §2.2, §2.4, §2.6 and §2.11 only.
+The other sections stay as discovery evidence, not as a backlog, and the module has no CRM, Documents,
+Payroll or HR dependency.
+
+### 0.4 Redaction note
 
 Personal data is redacted as in the parts: individual clients are initials (e.g. `F.W.K.`), phones/IDs/PINs/e-mails are masked, the logged-in staff user is not named here (footer shows `(User:<logged-in user>)`). Record codes (ClientID, `ITEMS####`, `ME##`/`FM##`, `RE####`, `PA####`, `CR-####`, class codes, vehicle regs, policy numbers) and all money amounts are kept because they are the test vectors. Corporate client and insurer names are kept. **`prd.md` §7.4–7.11 contains unmasked personal data (client name, PIN, ID, phone, e-mail); do not copy from it.**
 
@@ -235,7 +244,7 @@ Separator groups: Clients/Insurers/Sub Agents/Suppliers │ Classes/Policies/Nil
 | **IRA Reports ▸** Premiums And Commissions; Spread of Business | `IB ▸ Reports ▸ IRA Reports ▸ …` | ✅ (gaps §4.11–4.12) |
 | (extra) Partner Ledger; Report Centre (all broker reports) | `IB ▸ Reports ▸ …` | extra |
 
-### 2.7 WageNet(Payroll) (13 items, P6 01:23:27) – module `insurance_broker_suite`
+### 2.7 WageNet(Payroll) (13 items, P6 01:23:27) (not built — out of scope)
 
 | Birthmark item | Odoo menu path | Status |
 |---|---|---|
@@ -250,7 +259,7 @@ Separator groups: Clients/Insurers/Sub Agents/Suppliers │ Classes/Policies/Nil
 | Annual Payroll Schedule | none | ❌ |
 | Payroll Reports ▸ (children NOT SHOWN) | none | ❌ |
 
-### 2.8 Document Mgt.(DMS) (6 items, P6 01:25:51) – module `insurance_broker_suite`
+### 2.8 Document Mgt.(DMS) (6 items, P6 01:25:51) (not built — out of scope)
 
 | Birthmark item | Odoo menu path | Status |
 |---|---|---|
@@ -261,7 +270,7 @@ Separator groups: Clients/Insurers/Sub Agents/Suppliers │ Classes/Policies/Nil
 | E-Files Categories | none | ❌ |
 | View/Search Files | none | ❌ |
 
-### 2.9 CRM System (11 items, P6 ~01:25:42) – module `insurance_broker_suite`
+### 2.9 CRM System (11 items, P6 ~01:25:42) (not built — out of scope)
 
 | Birthmark item | Odoo menu path | Status |
 |---|---|---|
@@ -271,7 +280,7 @@ Separator groups: Clients/Insurers/Sub Agents/Suppliers │ Classes/Policies/Nil
 | Clients Portal Setup; Feedback List; Feedback Types | none | ❌ |
 | Incoming Mails Register; Outgoing Mails Register; Registered Mails List; Mail Types | none | ❌ (Client form tab `Registered Mails`) |
 
-### 2.10 Business Dev. (12 items, P6 01:24:51) – module `insurance_broker_suite`
+### 2.10 Business Dev. (12 items, P6 01:24:51) (not built — out of scope)
 
 | Birthmark item | Odoo menu path | Status |
 |---|---|---|
@@ -1630,4 +1639,4 @@ Numbering is stable. Items marked ★ block a build item in §7.
 
 ---
 
-*Sources:* `docs/video/part_1…part_6.md`, `prd.md`, and `custom_addons/insurance_broker_management/` (models, views, report templates, data, security, tests) and `custom_addons/insurance_broker_suite/views/suite_menus.xml`. Nothing in this document was verified by running Odoo; statements marked **CODE** come from reading the source.
+*Sources:* `docs/video/part_1…part_6.md`, `prd.md`, and `custom_addons/insurance_broker_management/` (models, views, report templates, data, security, tests) ; the CRM/Documents/Payroll bridge that briefly existed was removed on 16 Dec 2026. Nothing in this document was verified by running Odoo; statements marked **CODE** come from reading the source.

@@ -24,7 +24,7 @@ ke = env.ref('base.ke'); kes = env.ref('base.KES'); kes.active = True
 env.company.write({'name': os.environ.get('COMPANY', 'Insurance Broker Demo Ltd'), 'country_id': ke.id, 'currency_id': kes.id, 'city': 'Nairobi'})
 env.cr.commit()
 PY
-docker exec $OD bash -c "$ODOO -d $DB -i insurance_broker_management,insurance_broker_suite" 2>&1 | grep -E "ERROR|CRITICAL" || true
+docker exec $OD bash -c "$ODOO -d $DB -i insurance_broker_management" 2>&1 | grep -E "ERROR|CRITICAL" || true
 docker exec $PG psql -U odoo -d $DB -c "update res_users set login='$ADMIN_LOGIN', password='$ADMIN_PW' where id=2" >/dev/null
 if [ "${1:-}" = "--seed" ]; then
   docker exec -i $OD odoo shell -d $DB --no-http --log-level=warn < scripts/seed_demo.py

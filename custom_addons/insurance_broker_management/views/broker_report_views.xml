@@ -109,28 +109,4 @@
         <field name="target">current</field>
     </record>
 
-    <!-- ===== Coming-soon placeholder ===== -->
-    <record id="view_broker_coming_soon_form" model="ir.ui.view">
-        <field name="name">broker.coming.soon.form</field>
-        <field name="model">broker.coming.soon</field>
-        <field name="arch" type="xml">
-            <form string="Coming Soon">
-                <sheet>
-                    <div class="alert alert-info" role="alert">
-                        <p><field name="message"/></p>
-                    </div>
-                </sheet>
-                <footer>
-                    <button special="cancel" string="Close"/>
-                </footer>
-            </form>
-        </field>
-    </record>
-    <record id="action_broker_coming_soon" model="ir.actions.act_window">
-        <field name="name">Coming Soon</field>
-        <field name="res_model">broker.coming.soon</field>
-        <field name="view_mode">form</field>
-        <field name="target">new</field>
-    </record>
-
 </odoo>

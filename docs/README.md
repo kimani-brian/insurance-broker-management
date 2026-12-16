@@ -9,4 +9,6 @@
 | `../USER_GUIDE.md`, `../UAT_CHECKLIST.md` | Operating guide and acceptance checklist (mapped to the 27 automated tests) |
 | `../scripts/seed_demo.py`, `../scripts/rebuild_db.sh` | Golden demo data and the database rebuild script (backs up first) |
 
-Modules: `custom_addons/insurance_broker_management` (core) and `custom_addons/insurance_broker_suite` (CRM / Documents / Payroll bridge).
+Module: `custom_addons/insurance_broker_management` (single module). The source system's Claims, Medical
+Fund, Payroll, DMS, CRM and Business Dev. menus were never opened in the session and are **out of scope**;
+the spec keeps them as evidence, the build does not implement them.

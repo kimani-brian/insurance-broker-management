@@ -83,13 +83,6 @@
         <field name="view_mode">list</field>
         <field name="domain">[('journal_id.code', '=', 'PC'), ('parent_state', '=', 'posted')]</field>
     </record>
-    <record id="action_broker_claim_credit_notes" model="ir.actions.act_window">
-        <field name="name">Claim Credit Notes</field>
-        <field name="res_model">account.move</field>
-        <field name="view_mode">list,form</field>
-        <field name="domain">[('move_type', '=', 'out_refund')]</field>
-        <field name="context">{'default_move_type': 'out_refund'}</field>
-    </record>
 
     <!-- ================= Root ================= -->
     <menuitem id="menu_broker_root" name="Insurance Broker" sequence="40" web_icon="insurance_broker_management,static/description/icon.png"
@@ -155,15 +148,12 @@
     <menuitem id="menu_broker_commission_invoice" name="Commission Invoice" parent="menu_broker_accounting" action="action_broker_commission_invoice" sequence="22"/>
     <menuitem id="menu_broker_commission" name="Booked Commissions" parent="menu_broker_accounting" action="action_broker_commission_all" sequence="23"/>
     <menuitem id="menu_broker_fee_notes" name="Fee Notes (General Invoices)" parent="menu_broker_accounting" action="account.action_move_out_invoice_type" sequence="30"/>
-    <menuitem id="menu_broker_claim_cn" name="Claim Credit Notes" parent="menu_broker_accounting" action="action_broker_claim_credit_notes" sequence="31"/>
     <menuitem id="menu_broker_petty_cash" name="Petty Cash" parent="menu_broker_accounting" action="action_broker_petty_cash" sequence="32"/>
     <menuitem id="menu_broker_suppliers" name="Suppliers (Other Creditors)" parent="menu_broker_accounting" action="action_broker_supplier" sequence="40"/>
     <menuitem id="menu_broker_supplier_txn" name="Suppliers' Transactions" parent="menu_broker_accounting" action="account.action_move_in_invoice_type" sequence="41"/>
     <menuitem id="menu_broker_supplier_groups" name="Suppliers' Groups" parent="menu_broker_accounting" action="base.action_partner_category_form" sequence="42"/>
     <menuitem id="menu_broker_jv" name="Journal Voucher Transactions" parent="menu_broker_accounting" action="account.action_move_journal_line" sequence="50"/>
     <menuitem id="menu_broker_bank_rec" name="Bank Reconciliation" parent="menu_broker_accounting" action="account_reports.action_account_report_bank_reconciliation" sequence="60"/>
-    <menuitem id="menu_broker_bank_statements" name="Bank Statements" parent="menu_broker_accounting" action="account.action_view_bank_statement_tree" sequence="61"/>
-    <menuitem id="menu_broker_insurer_rec" name="Insurer Statement Reconciliation" parent="menu_broker_accounting" action="action_broker_rpt_insurer_statement" sequence="62"/>
     <menuitem id="menu_broker_receipt_import" name="Import Receipts from Ms.Excel" parent="menu_broker_accounting" action="action_broker_receipt_import" sequence="70"/>
 
     <!-- ================= Reports ================= -->
@@ -172,11 +162,9 @@
     <menuitem id="menu_rpt_all_clients" name="List of All Clients" parent="menu_rpt_clients" action="action_broker_client" sequence="1"/>
     <menuitem id="menu_rpt_client_statement" name="Clients Statement" parent="menu_rpt_clients" action="action_broker_rpt_client_statement" sequence="2"/>
     <menuitem id="menu_rpt_debtors" name="Debtors Summary / List" parent="menu_rpt_clients" action="action_broker_rpt_debtors" sequence="3"/>
-    <menuitem id="menu_rpt_aged_ar" name="Aged Receivables (Odoo)" parent="menu_rpt_clients" action="account_reports.action_account_report_ar" sequence="4"/>
     <menuitem id="menu_rpt_kyc" name="Clients KYC Compliance Report" parent="menu_rpt_clients" action="action_broker_rpt_kyc" sequence="5"/>
     <menuitem id="menu_rpt_insurers" name="Insurers Reports" parent="menu_broker_reports" sequence="2"/>
     <menuitem id="menu_rpt_insurer_statement" name="Insurer Statement" parent="menu_rpt_insurers" action="action_broker_rpt_insurer_statement" sequence="1"/>
-    <menuitem id="menu_rpt_aged_ap" name="Aged Payables (Odoo)" parent="menu_rpt_insurers" action="account_reports.action_account_report_ap" sequence="2"/>
     <menuitem id="menu_rpt_policy_classes" name="Policy Classes List (Products List)" parent="menu_broker_reports" action="action_broker_policy_class" sequence="3"/>
     <menuitem id="menu_rpt_policies" name="Policies List" parent="menu_broker_reports" action="action_broker_policy_all" sequence="4"/>
     <menuitem id="menu_rpt_nil" name="Nil Endorsements List" parent="menu_broker_reports" action="action_broker_nil_endorsements" sequence="5"/>
@@ -200,11 +188,7 @@
     <menuitem id="menu_rpt_ira" name="IRA Reports" parent="menu_broker_reports" sequence="40"/>
     <menuitem id="menu_rpt_ira_premiums" name="Premiums And Commissions" parent="menu_rpt_ira" action="action_broker_rpt_ira_premiums" sequence="1"/>
     <menuitem id="menu_rpt_ira_spread" name="Spread of Business" parent="menu_rpt_ira" action="action_broker_rpt_ira_spread" sequence="2"/>
-    <menuitem id="menu_broker_reports_all" name="Report Centre (all broker reports)" parent="menu_broker_reports" action="action_broker_report_wizard" sequence="50"/>
 
-    <!-- ================= Modules not demonstrated (discovery pending) ================= -->
-    <menuitem id="menu_broker_claims_soon" name="Claims Mgt." parent="menu_broker_root" action="action_broker_coming_soon" sequence="60"/>
-    <menuitem id="menu_broker_medical_fund_soon" name="Medical Fund Mgt." parent="menu_broker_root" action="action_broker_coming_soon" sequence="61"/>
 
     <!-- ================= System Admin ================= -->
     <menuitem id="menu_broker_admin" name="System Admin" parent="menu_broker_root" sequence="90" groups="group_broker_manager"/>

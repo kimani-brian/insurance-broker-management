@@ -1,9 +1,8 @@
 # User Guide — Insurance Broker Management (Odoo 19, Kenya)
 
 System: **http://localhost:8889** · database `insurance` · app tile **Insurance Broker**
-(modules `insurance_broker_management` + `insurance_broker_suite`).
-The top menu mirrors Birthmark9: *Dashboard · System Utilities · Underwriting · Accounting · Reports ·
-Claims Mgt. · Medical Fund Mgt. · Business Dev. · CRM System · Document Mgt.(DMS) · WageNet(Payroll) · System Admin*.
+(module `insurance_broker_management` only — no other apps are involved).
+The top menu: *Dashboard · System Utilities · Underwriting · Accounting · Reports · System Admin*.
 
 Golden example used throughout (from the discovery demo): Motor Comprehensive with CIC, vehicle `KDA 514J`,
 basic premium **48,300**, Training Levy **97**, P.H.C.F. **121**, Due Premium **48,518.00**, commission 9.5%
@@ -54,7 +53,7 @@ Clicking the **Insurance Broker** tile opens the Dashboard, and the top menu bar
   everyday flow.
 
 Everything else is in the top menu (Dashboard · System Utilities · Underwriting · Accounting · Reports ·
-Claims Mgt. · Medical Fund Mgt. · Business Dev. · CRM System · Document Mgt. · WageNet · System Admin).
+System Admin).
 
 ## 2. Clients (Underwriting → Clients Information)
 New → name, contacts, **Client Type** (individual/corporate), PIN, ID, DOB, Branch, Segment, Sub Agent. `ClientID` (letter + 4 digits,
@@ -122,10 +121,22 @@ and Spread of Business, Daily Analysis.
 Accounting Reports use Odoo's own engine: **Trial Balance, Profit & Loss, Balance Sheet, General Ledger (Account Breakdown), Partner Ledger,
 Journal Audit, Aged Receivable/Payable, Bank Reconciliation, Customer follow-ups**.
 
-## 8. Suite (module `insurance_broker_suite`)
-Business Dev. / CRM System → Odoo CRM pipeline; Document Mgt.(DMS) → Odoo Documents; WageNet(Payroll) → Staff Members, Monthly Payroll
-Schedule (payslip batches post to the GL via payroll accounting), Salary Rules (Kenyan rules from `l10n_ke_hr_payroll`).
-*Claims Mgt.* and *Medical Fund Mgt.* are placeholders: no screens were demonstrated (discovery pending).
+## 8. What is not in the system
+
+Only insurance-broker work is built. The source system also had **Claims Mgt.**, **Medical Fund Mgt.**,
+**WageNet (Payroll)**, **Document Mgt. (DMS)**, **CRM System** and **Business Dev.** menus; none of them
+was opened in the discovery session, so none is wired to Odoo CRM / Documents / Payroll / HR and there
+are no placeholder screens.
+
+Consequences to expect:
+
+* no payroll or employee records — staff are Odoo users only (System Admin → System Users);
+* no claims register — a claim is handled outside the system for now;
+* the policy still issues a **DMS file number** and the *D.M.S.* button is not present; documents are
+  attached to records through the chatter instead;
+* motor certificates, motor valuations and renewal notices are not built (menus only in the source system).
+
+Each of these becomes a separate module when its own discovery session and spec exist.
 
 ## 9. Troubleshooting
 | Symptom | Cause / fix |

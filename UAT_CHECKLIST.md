@@ -1,6 +1,6 @@
 # UAT Checklist — Insurance Broker Management (Odoo 19, Kenya)
 
-System: http://localhost:8889 · DB `insurance` · modules `insurance_broker_management`, `insurance_broker_suite`
+System: http://localhost:8889 · DB `insurance` · module `insurance_broker_management`
 Golden data: Motor Comprehensive `CIC/MPC`, vehicle `KDA 514J` (Toyota Vitz), sum insured 680,000, basic premium **48,300**
 Training Levy **97** · PHCF **121** · Due **48,518** · Commission 9.5% **4,588** · WHT **229** · Net commission **4,359**
 · Net premium **43,930** · Insurer debit note **44,159**.
@@ -54,11 +54,11 @@ Tick the manual boxes in the UI with the maker and approver users.
 - [ ] Levy/WHT half-up vectors *(test_levy_ties_round_half_up, test_wht_half_up)*
 - [ ] Trial Balance, Profit & Loss, Balance Sheet, General Ledger open from Reports ▸ Accounting Reports and show NCBA - Premiums, Commission Income, Premiums Clearing (nets to 0)
 
-## F. Controls, settings, suite
+## F. Controls, settings, scope
 - [ ] Settings → Insurance Broker: levy rates, accounts, invoice bank details, maker-checker switch *(test_maker_checker_can_be_switched_off)*
 - [ ] Groups: Broker User / Accountant / Approver / Manager; Settings administrators are managers
-- [ ] Claims Mgt. / Medical Fund Mgt. show the discovery notice
-- [ ] Business Dev., CRM System, Document Mgt.(DMS), WageNet(Payroll) menus open Odoo CRM, Documents, Employees/Payslips/Salary Rules
+- [ ] The top menu is exactly Dashboard · System Utilities · Underwriting · Accounting · Reports · System Admin
+- [ ] No Claims, Medical Fund, Payroll, DMS, CRM or Business Dev. menu exists, and the app switcher shows no CRM / Documents / Employees / Payroll apps
 
 ## G. Sign-off probes still open (docs/SCREENS_FIELDS_REPORTS.md section 8)
 - [ ] Commission rounding of .5 ties (OQ-9); stamp-duty rule on renewals per insurer (OQ-5)

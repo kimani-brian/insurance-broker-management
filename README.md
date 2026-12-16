@@ -14,7 +14,7 @@ journals, reconciliation, aged reports, bank reconciliation).
 | Odoo version | 19.0 (Community; Enterprise recommended for the suite module) |
 | Licence | LGPL-3 |
 | Localisation | Kenya (`l10n_ke`), currency KES |
-| Modules | `insurance_broker_management` (core), `insurance_broker_suite` (CRM / DMS / Payroll menus) |
+| Module | `insurance_broker_management` (one module, no extra apps) |
 
 ## Golden example
 
@@ -47,8 +47,8 @@ Full detail, with the journal entries, is in [`docs/ACCOUNTING_DESIGN.md`](docs/
 
 ## Install
 
-Requirements: Docker (or an Odoo 19 instance with PostgreSQL 16), and Odoo Enterprise add-ons if you
-want the suite module (it depends on `documents` and `hr_payroll_account`).
+Requirements: Docker (or an Odoo 19 instance with PostgreSQL 16) and Odoo Enterprise add-ons
+(`account_accountant`, `account_reports` are used for the accounting screens and reports).
 
 ```bash
 cp .env.example .env                     # set POSTGRES_PASSWORD
@@ -61,9 +61,11 @@ Then in Odoo (*Apps → Update Apps List*):
 1. Install **Insurance Broker Management**. The post-install hook creates the Kenyan chart if the
    company has none, the broker accounts, the bank/document journals and the statutory rates.
 2. Set the company country to **Kenya** and currency to **KES** before creating transactions.
-3. Install **Insurance Broker Suite** (optional) for the CRM / Documents / Payroll menus.
 
-A scripted rebuild of a demo database (KE company, both modules, golden demo data) is included:
+No other apps are required. The module deliberately carries no CRM, Documents, Payroll or HR menus:
+the build covers what the discovery session showed, and nothing else.
+
+A scripted rebuild of a demo database (KE company, module, golden demo data) is included:
 
 ```bash
 scripts/rebuild_db.sh --seed     # backs the database up first
@@ -119,8 +121,20 @@ codes and amounts are kept because they are the test vectors.
 
 ## Not included
 
-Claims management, medical fund management, motor certificates/valuations and renewal notices: the
-discovery session never showed those screens, so they are deliberately left out rather than guessed.
+These were only menu names in the source system, never opened or discussed, so they are not built and
+are not wired to other Odoo apps:
+
+| Area | Why it is out |
+|---|---|
+| Claims Mgt. | menu opened once, no screen shown — needs its own discovery |
+| Medical Fund Mgt. | menu only; family members/dependants **are** covered under Underwriting |
+| WageNet (Payroll) | menu only, outside insurance management |
+| Document Mgt. (DMS) | menu only; the policy still generates its DMS file number |
+| CRM System, Business Dev. | menu only, outside insurance management |
+| Motor certificates / valuations | submenu names only, children never shown |
+| Renewal notices | only the renewal list was shown |
+
+Anything here comes back as a separate module once there is a discovery session and a spec.
 
 ## Licence
 

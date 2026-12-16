@@ -77,8 +77,6 @@ access_broker_report_wizard_manager,broker.report.wizard manager,model_broker_re
 access_broker_dashboard_user,broker.dashboard user,model_broker_dashboard,group_broker_user,1,1,1,1
 access_broker_dashboard_accountant,broker.dashboard accountant,model_broker_dashboard,group_broker_accountant,1,1,1,1
 access_broker_dashboard_manager,broker.dashboard manager,model_broker_dashboard,group_broker_manager,1,1,1,1
-access_broker_coming_soon_user,broker.coming.soon user,model_broker_coming_soon,group_broker_user,1,1,1,1
-access_broker_coming_soon_manager,broker.coming.soon manager,model_broker_coming_soon,group_broker_manager,1,1,1,1
 access_broker_receipt_import_user,broker.receipt.import.wizard user,model_broker_receipt_import_wizard,group_broker_user,1,1,1,1
 access_broker_receipt_import_accountant,broker.receipt.import.wizard accountant,model_broker_receipt_import_wizard,group_broker_accountant,1,1,1,1
 access_broker_receipt_import_manager,broker.receipt.import.wizard manager,model_broker_receipt_import_wizard,group_broker_manager,1,1,1,1

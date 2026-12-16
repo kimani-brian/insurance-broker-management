@@ -46,14 +46,3 @@ class BrokerDashboard(models.TransientModel):
                 ("payment_state", "in", ("not_paid", "partial")),
             ]).mapped("amount_residual"))
             rec.commissions_booked_total = sum(Comm.search([]).mapped("total_income"))
-
-
-class BrokerComingSoon(models.TransientModel):
-    _name = "broker.coming.soon"
-    _description = "Module Placeholder (discovery pending)"
-
-    message = fields.Text(
-        default="This Birthmark module was not demonstrated in the review "
-                "recording. It becomes a real screen only after discovery "
-                "(PRD §16 open questions)."
-    )
