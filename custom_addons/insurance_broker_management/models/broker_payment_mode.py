@@ -3,7 +3,7 @@ from odoo import fields, models
 
 class BrokerPaymentMode(models.Model):
     _name = "broker.payment.mode"
-    _description = "Mode of Payment (Birthmark PYM codes)"
+    _description = "Mode of Payment"
     _order = "code"
 
     name = fields.Char(required=True, help="e.g. MPESA")

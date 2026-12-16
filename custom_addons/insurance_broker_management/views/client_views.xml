@@ -55,12 +55,10 @@
                             <field name="broker_receipt_count" widget="statinfo" string="Receipts"/>
                         </button>
                     </div>
-                    <div class="alert alert-danger text-center" role="alert" invisible="kyc_percent >= 80">
-                        <field name="kyc_percent" class="oe_inline fw-bold"/>% KYC Data Compliant
-                    </div>
-                    <div class="alert alert-success text-center" role="alert" invisible="kyc_percent &lt; 80">
-                        <field name="kyc_percent" class="oe_inline fw-bold"/>% KYC Data Compliant
-                    </div>
+                    <group>
+                        <field name="kyc_percent" widget="progressbar" string="KYC Compliance"
+                               options="{'max_value': 100}"/>
+                    </group>
                     <group>
                         <group string="Client Account No. And Name">
                             <field name="is_broker_client" invisible="1"/>
@@ -121,9 +119,6 @@
                                 </list>
                             </field>
                         </page>
-                        <page string="DMS-Files" name="dms">
-                            <div class="text-muted">Attach client documents (KYC, logbooks, IDs) from the chatter below.</div>
-                        </page>
                     </notebook>
                 </sheet>
                 <chatter/>
@@ -136,9 +131,19 @@
         <field name="domain">[('is_broker_client', '=', True)]</field>
         <field name="context">{'default_is_broker_client': True, 'default_company_type': 'person'}</field>
         <field name="search_view_id" ref="view_broker_client_search"/>
-        <field name="view_ids" eval="[(5, 0, 0),
-            (0, 0, {'view_mode': 'list', 'view_id': ref('view_broker_client_tree')}),
-            (0, 0, {'view_mode': 'form', 'view_id': ref('view_broker_client_form')})]"/>
+    </record>
+
+    <record id="action_broker_client_view_list" model="ir.actions.act_window.view">
+        <field name="sequence">1</field>
+        <field name="view_mode">list</field>
+        <field name="view_id" ref="view_broker_client_tree"/>
+        <field name="act_window_id" ref="action_broker_client"/>
+    </record>
+    <record id="action_broker_client_view_form" model="ir.actions.act_window.view">
+        <field name="sequence">2</field>
+        <field name="view_mode">form</field>
+        <field name="view_id" ref="view_broker_client_form"/>
+        <field name="act_window_id" ref="action_broker_client"/>
     </record>
 
     <!-- ===== Insurance companies ===== -->
@@ -188,9 +193,19 @@
         <field name="res_model">res.partner</field>
         <field name="domain">[('is_insurer', '=', True)]</field>
         <field name="context">{'default_is_insurer': True, 'default_company_type': 'company'}</field>
-        <field name="view_ids" eval="[(5, 0, 0),
-            (0, 0, {'view_mode': 'list', 'view_id': ref('view_broker_insurer_tree')}),
-            (0, 0, {'view_mode': 'form', 'view_id': ref('view_broker_insurer_form')})]"/>
+    </record>
+
+    <record id="action_broker_insurer_view_list" model="ir.actions.act_window.view">
+        <field name="sequence">1</field>
+        <field name="view_mode">list</field>
+        <field name="view_id" ref="view_broker_insurer_tree"/>
+        <field name="act_window_id" ref="action_broker_insurer"/>
+    </record>
+    <record id="action_broker_insurer_view_form" model="ir.actions.act_window.view">
+        <field name="sequence">2</field>
+        <field name="view_mode">form</field>
+        <field name="view_id" ref="view_broker_insurer_form"/>
+        <field name="act_window_id" ref="action_broker_insurer"/>
     </record>
 
     <!-- ===== Sub agents / groups ===== -->
@@ -221,9 +236,19 @@
         <field name="res_model">res.partner</field>
         <field name="domain">[('is_sub_agent', '=', True)]</field>
         <field name="context">{'default_is_sub_agent': True}</field>
-        <field name="view_ids" eval="[(5, 0, 0),
-            (0, 0, {'view_mode': 'list', 'view_id': ref('view_broker_subagent_tree')}),
-            (0, 0, {'view_mode': 'form', 'view_id': ref('view_broker_subagent_form')})]"/>
+    </record>
+
+    <record id="action_broker_subagent_view_list" model="ir.actions.act_window.view">
+        <field name="sequence">1</field>
+        <field name="view_mode">list</field>
+        <field name="view_id" ref="view_broker_subagent_tree"/>
+        <field name="act_window_id" ref="action_broker_subagent"/>
+    </record>
+    <record id="action_broker_subagent_view_form" model="ir.actions.act_window.view">
+        <field name="sequence">2</field>
+        <field name="view_mode">form</field>
+        <field name="view_id" ref="view_broker_subagent_form"/>
+        <field name="act_window_id" ref="action_broker_subagent"/>
     </record>
 
     <!-- ===== Suppliers (other creditors) ===== -->

@@ -28,7 +28,7 @@ class BrokerEndorsementType(models.Model):
     sequence = fields.Integer(default=10)
     is_nil = fields.Boolean(
         string="Nil Endorsement",
-        help="Zero-premium endorsement: approved without debit/credit note.")
+        help="Approved without a debit or credit note.")
     active = fields.Boolean(default=True)
 
 

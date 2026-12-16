@@ -60,7 +60,7 @@ class BrokerTransaction(models.Model):
     invoice_notes = fields.Text(
         string="Invoice Details (bank details etc.)",
         default=lambda self: self.env.company.broker_invoice_notes,
-        help="Printed on the Invoice: where the client should pay (bank details).")
+        help="Bank details printed on the invoice.")
     terms_format = fields.Selection(
         [("standard", "Standard Format"), ("compact", "Compact Format")],
         string="Policy Terms Format", default="standard")
@@ -71,7 +71,7 @@ class BrokerTransaction(models.Model):
     # --- premium inputs (Birthmark Premium Computations boxes) ---
     charge_stamp_duty = fields.Boolean(
         string="Charge Stamp Duty", compute="_compute_charge_stamp", store=True,
-        readonly=False, help="Automatic on new business; may be switched on for a renewal.")
+        readonly=False, help="Switched on automatically for new business.")
     sum_insured = fields.Monetary(
         string="Sum Insured", currency_field="currency_id",
         compute="_compute_sum_insured", store=True, readonly=False)

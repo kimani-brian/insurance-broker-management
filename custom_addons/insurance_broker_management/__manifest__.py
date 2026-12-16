@@ -1,13 +1,11 @@
 {
     "name": "Insurance Broker Management",
-    "version": "19.0.1.0.0",
+    "version": "19.0.1.2.0",
     "author": "Mobipine",
     "category": "Insurance/Broker",
     "license": "LGPL-3",
-    "summary": "Kenyan insurance broker management: clients/KYC, insured items & vehicles, "
-               "family/medical members, policies, premium transactions, receipts/payments, "
-               "commissions and IRA reporting. Ring-fenced premium (clearing) accounting, maker-checker "
-               "approvals, insurer statements and statutory levy handling.",
+    "summary": "Clients, policies, premiums, receipts, commissions and IRA reports for a Kenyan "
+               "insurance broker.",
     "depends": ["account", "account_accountant", "account_reports", "l10n_ke", "mail", "contacts", "sms"],
     "data": [
         "security/broker_groups.xml",

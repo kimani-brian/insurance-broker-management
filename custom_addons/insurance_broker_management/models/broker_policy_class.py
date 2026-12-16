@@ -21,11 +21,11 @@ class BrokerPolicyClass(models.Model):
     )
     dn_suffix = fields.Char(
         string="Debit Note Suffix",
-        help="Appended to the insurer's debit-note prefix, e.g. MPC -> CIC/MPC 3697.",
+        help="Added to the insurer's debit-note prefix.",
     )
     default_commission_rate = fields.Float(
         string="Default Commission %",
-        help="Default commission rate for this class; overridable per insurer/policy.",
+        help="Default rate for this class.",
     )
     active = fields.Boolean(default=True)
     notes = fields.Text()

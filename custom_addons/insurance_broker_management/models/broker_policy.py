@@ -15,8 +15,7 @@ class BrokerPolicy(models.Model):
         string="Proposal No.",
         readonly=True,
         copy=False,
-        help="Generated as {ClassCode}/{Year}/{Seq}. Middle segment format "
-             "to confirm at probe (demo: 101-MED/2026/05/36).",
+        help="Class code, year and sequence, e.g. 101-MED/2026/05/36.",
     )
     policy_no = fields.Char(string="Policy No. (Insurer's)")
     client_id = fields.Many2one(
@@ -26,7 +25,7 @@ class BrokerPolicy(models.Model):
     insured_name = fields.Char(string="Insured's Name(s)")
     insured_pin = fields.Char(
         string="Insured's PIN", compute="_compute_client_defaults", store=True, readonly=False,
-        help="Defaults to the client's PIN; change where client and insured are different.",
+        help="Defaults to the client's PIN.",
     )
     occupation = fields.Char(compute="_compute_client_defaults", store=True, readonly=False)
     policy_class_id = fields.Many2one(

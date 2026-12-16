@@ -47,17 +47,17 @@ The module does steps 0.1–0.3 for you on install. Verify, then do 0.4–0.6.
 
 Clicking the **Insurance Broker** tile opens the Dashboard, and the top menu bar appears above it:
 
-* stat buttons — *Awaiting Approval*, *Renewals (30 days)*, *Unallocated Receipts*, *Clients KYC < 80%*;
-* *Outstanding Premiums* (open debit notes) and *Commissions Booked* (income booked so far);
-* **Start here** — 1. Client · 2. Policy · 3. Transaction · 4. Receipt · 5. Payment, the order of the
-  everyday flow.
+* stat buttons — *To Approve*, *Due Renewal*, *Unallocated*, *KYC Incomplete* (each opens its list);
+* *This Month* — premium collected and commission booked so far this month;
+* *Premiums* — outstanding premium on open debit notes and unallocated receipt money;
+* *Latest Transactions* — the last eight transactions with their status.
 
 Everything else is in the top menu (Dashboard · System Utilities · Underwriting · Accounting · Reports ·
 System Admin).
 
 ## 2. Clients (Underwriting → Clients Information)
 New → name, contacts, **Client Type** (individual/corporate), PIN, ID, DOB, Branch, Segment, Sub Agent. `ClientID` (letter + 4 digits,
-e.g. `F0011`) and the DMS file `EF####` are generated. The banner shows **KYC Data Compliant %** (red below 80%). Smart buttons:
+e.g. `F0011`) and the DMS file `EF####` are generated. The **KYC Compliance** bar shows how much of the mandatory KYC data is captured. Smart buttons:
 **Client's Account** (statement), Policies, Insured Items, Receipts. System Utilities → *Search Engine* searches name / account no. / PIN.
 
 ## 3. Insured items and vehicles

@@ -26,8 +26,7 @@ class ResCompany(models.Model):
 
     broker_clearing_account_id = fields.Many2one(
         "account.account", string="Premiums Clearing Account",
-        help="Pass-through liability: client premium debited here, insurer "
-             "debit note settles it (never broker income).",
+        help="Holds client premium until it is remitted to the insurer.",
     )
     broker_commission_account_id = fields.Many2one(
         "account.account", string="Commission Income Account",
@@ -49,11 +48,11 @@ class ResCompany(models.Model):
     )
     broker_premium_journal_id = fields.Many2one(
         "account.journal", string="Premium Bank Journal",
-        help="Statutory premium account: all client premium lands here (BR-21).",
+        help="Client premium is held here until remitted to the insurer.",
     )
     broker_main_journal_id = fields.Many2one(
         "account.journal", string="Main (Operations) Bank Journal",
-        help="Commission/operations account; retained commission is transferred here.",
+        help="Receives commission and operations postings.",
     )
     broker_training_levy_rate = fields.Float(string="Training Levy %", default=0.2, digits=(6, 4))
     broker_phcf_rate = fields.Float(string="P.H.C.F. %", default=0.25, digits=(6, 4))
@@ -61,17 +60,15 @@ class ResCompany(models.Model):
     broker_wht_rate = fields.Float(string="Commission WHT %", default=5.0, digits=(6, 4))
     broker_enforce_maker_checker = fields.Boolean(
         string="Enforce maker-checker", default=True,
-        help="Passed By and Approved By must be different users (managers may override).",
+        help="Require different users for passing and approving.",
     )
     broker_invoice_notes = fields.Text(
         string="Invoice bank details",
-        help="Default text printed on invoices (e.g. NCBA Premium account details).")
+        help="Printed on invoices.")
     broker_wht_remit = fields.Boolean(
         string="Remit WHT with premium",
         default=True,
-        help="Insurer withholds tax on commission the broker retains, so the "
-             "broker remits net premium + the withheld tax (net commission "
-             "stays with the broker).",
+        help="Remit the withheld tax together with the premium.",
     )
 
     # ------------------------------------------------------------------

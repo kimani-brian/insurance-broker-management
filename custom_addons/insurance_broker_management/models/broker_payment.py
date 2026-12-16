@@ -33,7 +33,7 @@ class BrokerPayment(models.Model):
     )
     partner_id = fields.Many2one(
         "res.partner", string="Client / Payee", required=True,
-        help="Pay Client/Direct: the client. Pay Insurer: the insurer. Otherwise the payee.")
+        help="Defaults to the client, or to the insurer for insurer payments.")
     client_code = fields.Char(related="partner_id.broker_client_code", string="ClientID")
     insurer_id = fields.Many2one(
         "res.partner", string="Insurer",

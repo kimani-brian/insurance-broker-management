@@ -377,11 +377,9 @@
                     <field name="filename"/>
                     <field name="receipt_type"/>
                 </group>
-                <group string="Expected columns">
-                    <div>
-                        date | client code/name | amount | payment mode | ref (M-Pesa code) | narration | institution
-                    </div>
-                </group>
+                <div class="text-muted">
+                    CSV columns: date, client, amount, payment mode, ref, narration, institution.
+                </div>
                 <field name="result_text" readonly="1" invisible="not result_text"/>
                 <footer>
                     <button name="action_import" type="object" string="Import" class="btn-primary"/>
@@ -431,37 +429,37 @@
             <xpath expr="//form" position="inside">
                 <app string="Insurance Broker" name="insurance_broker_management" groups="insurance_broker_management.group_broker_manager">
                     <block title="Statutory Charges (Kenya)">
-                        <setting string="Training Levy %" help="On basic premium, rounded to whole KES.">
+                        <setting string="Training Levy %" help="Charged on basic premium.">
                             <field name="broker_training_levy_rate"/>
                         </setting>
-                        <setting string="P.H.C.F. %" help="Policyholders Compensation Fund, on basic premium.">
+                        <setting string="P.H.C.F. %" help="Policyholders Compensation Fund, charged on basic premium.">
                             <field name="broker_phcf_rate"/>
                         </setting>
-                        <setting string="Stamp Duty" help="Fixed amount charged on new business.">
+                        <setting string="Stamp Duty" help="Fixed amount on new business.">
                             <field name="broker_stamp_duty"/>
                         </setting>
                         <setting string="Commission WHT %" help="Withholding tax on commission.">
                             <field name="broker_wht_rate"/>
                         </setting>
                         <setting string="Remit WHT with premium"
-                                 help="Insurer withholds tax on retained commission: broker remits net premium + the withheld tax.">
+                                 help="Remit the withheld tax together with the premium.">
                             <field name="broker_wht_remit"/>
                         </setting>
                     </block>
                     <block title="Accounting Set-up">
-                        <setting string="Premium bank journal" help="Statutory premium account.">
+                        <setting string="Premium bank journal" help="Journal that holds client premium.">
                             <field name="broker_premium_journal_id"/>
                         </setting>
-                        <setting string="Main bank journal" help="Operations/commission account.">
+                        <setting string="Main bank journal" help="Journal for commission and operations.">
                             <field name="broker_main_journal_id"/>
                         </setting>
-                        <setting string="Premiums clearing account" help="Pass-through liability for client premium.">
+                        <setting string="Premiums clearing account" help="Pass-through account for client premium.">
                             <field name="broker_clearing_account_id"/>
                         </setting>
                         <setting string="Commission income account">
                             <field name="broker_commission_account_id"/>
                         </setting>
-                        <setting string="Re-run broker accounting set-up" help="Creates missing broker accounts and journals.">
+                        <setting string="Re-run broker accounting set-up" help="Creates any missing accounts and journals.">
                             <button name="action_broker_setup_accounting" type="object" string="Run set-up" class="btn-secondary"/>
                         </setting>
                     </block>
@@ -469,7 +467,7 @@
                         <setting string="Enforce maker-checker" help="Passed By and Approved By must be different users.">
                             <field name="broker_enforce_maker_checker"/>
                         </setting>
-                        <setting string="Invoice bank details" help="Printed on invoices so clients know where to pay.">
+                        <setting string="Invoice bank details" help="Printed on invoices.">
                             <field name="broker_invoice_notes"/>
                         </setting>
                         <setting string="Default branch"><field name="broker_default_branch_id"/></setting>

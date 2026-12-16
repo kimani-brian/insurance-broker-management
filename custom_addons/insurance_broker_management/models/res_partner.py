@@ -10,22 +10,21 @@ class ResPartnerBroker(models.Model):
     is_supplier_broker = fields.Boolean(string="Is Supplier (Other Creditor)")
 
     broker_client_code = fields.Char(
-        string="ClientID", help="e.g. F0011. Allocated on onboarding (sequence phase 2)."
+        string="ClientID", help="e.g. F0011."
     )
     broker_insurer_code = fields.Char(
-        string="Insurer ID", help="e.g. CR-0022 for CIC General."
+        string="Insurer ID", help="e.g. CR-0022."
     )
     dn_prefix = fields.Char(
         string="Debit Note Prefix",
-        help="Ref prefix for debit notes with this insurer, e.g. CIC/MPC.",
+        help="Debit-note prefix, e.g. CIC/MPC.",
     )
     broker_commission_mode = fields.Selection(
         [("retained", "Retained from premium (net remittance)"),
          ("invoiced", "Invoiced to insurer (gross remittance)")],
         string="Commission Settlement", default="retained",
-        help="Retained: broker keeps commission when remitting premium. "
-             "Invoiced: premium is remitted gross and commission is claimed "
-             "from the insurer with a Commission Invoice / Commission receipt.",
+        help="Retained: commission is deducted when remitting. "
+             "Invoiced: premium is remitted gross and commission is claimed from the insurer.",
     )
     broker_client_type = fields.Selection(
         [("individual", "Individual Client"), ("corporate", "Corporate Client")],
@@ -79,7 +78,7 @@ class ResPartnerBroker(models.Model):
         string="KYC Data Compliant %",
         compute="_compute_kyc_percent",
         store=True,
-        help="Completeness over mandatory KYC fields (PRD FR-CLI-03).",
+        help="Percentage of mandatory KYC fields captured.",
     )
 
     def _compute_broker_counts(self):

@@ -4,7 +4,7 @@ from odoo.exceptions import UserError
 
 class BrokerPrintingWizard(models.TransientModel):
     _name = "broker.printing.wizard"
-    _description = "Printing Options (Birthmark Printing Options)"
+    _description = "Printing Options"
 
     transaction_id = fields.Many2one(
         "broker.transaction", string="Policy Transaction", required=True,

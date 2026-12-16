@@ -44,60 +44,81 @@
     </record>
 
     <!-- ===== Dashboard ===== -->
+    <record id="action_broker_receipt_unallocated" model="ir.actions.act_window">
+        <field name="name">Unallocated Receipts</field>
+        <field name="res_model">broker.receipt</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('state', 'in', ['passed', 'approved']), ('unallocated', '&gt;', 0)]</field>
+        <field name="search_view_id" ref="view_broker_receipt_search"/>
+    </record>
+    <record id="action_broker_client_kyc_low" model="ir.actions.act_window">
+        <field name="name">Clients KYC Below 80%</field>
+        <field name="res_model">res.partner</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('is_broker_client', '=', True), ('kyc_percent', '&lt;', 80)]</field>
+        <field name="search_view_id" ref="view_broker_client_search"/>
+    </record>
+
+    <record id="action_broker_client_kyc_low_view_list" model="ir.actions.act_window.view">
+        <field name="sequence">1</field>
+        <field name="view_mode">list</field>
+        <field name="view_id" ref="view_broker_client_tree"/>
+        <field name="act_window_id" ref="action_broker_client_kyc_low"/>
+    </record>
+    <record id="action_broker_client_kyc_low_view_form" model="ir.actions.act_window.view">
+        <field name="sequence">2</field>
+        <field name="view_mode">form</field>
+        <field name="view_id" ref="view_broker_client_form"/>
+        <field name="act_window_id" ref="action_broker_client_kyc_low"/>
+    </record>
     <record id="view_broker_dashboard_form" model="ir.ui.view">
         <field name="name">broker.dashboard.form</field>
         <field name="model">broker.dashboard</field>
         <field name="arch" type="xml">
-            <form string="Insurance Broker" create="false" edit="false" delete="false">
+            <form string="Dashboard" create="false" edit="false" delete="false">
                 <sheet>
                     <div class="oe_button_box" name="button_box">
-                        <button type="action" name="%(action_broker_transaction_drafts)d" class="oe_stat_button" icon="fa-check">
-                            <field name="pending_approvals_count" widget="statinfo" string="Awaiting Approval"/>
+                        <button name="%(action_broker_transaction_drafts)d" type="action"
+                                class="oe_stat_button" icon="fa-check-square-o">
+                            <field name="pending_approvals_count" widget="statinfo" string="To Approve"/>
                         </button>
-                        <button type="action" name="%(action_broker_policy_renewals)d" class="oe_stat_button" icon="fa-refresh">
-                            <field name="renewals_30d_count" widget="statinfo" string="Renewals (30 days)"/>
+                        <button name="%(action_broker_policy_renewals)d" type="action"
+                                class="oe_stat_button" icon="fa-refresh">
+                            <field name="renewals_30d_count" widget="statinfo" string="Due Renewal"/>
                         </button>
-                        <button type="action" name="%(action_broker_receipt)d" class="oe_stat_button" icon="fa-money">
-                            <field name="unallocated_receipts_count" widget="statinfo" string="Unallocated Receipts"/>
+                        <button name="%(action_broker_receipt_unallocated)d" type="action"
+                                class="oe_stat_button" icon="fa-money">
+                            <field name="unallocated_receipts_count" widget="statinfo" string="Unallocated"/>
                         </button>
-                        <button type="action" name="%(action_broker_client)d" class="oe_stat_button" icon="fa-warning">
-                            <field name="kyc_low_count" widget="statinfo" string="Clients KYC &lt; 80%"/>
+                        <button name="%(action_broker_client_kyc_low)d" type="action"
+                                class="oe_stat_button" icon="fa-address-card-o">
+                            <field name="kyc_low_count" widget="statinfo" string="KYC Incomplete"/>
                         </button>
-                    </div>
-                    <div class="oe_title">
-                        <h1>Insurance Broker</h1>
-                        <h3 class="text-muted">Clients, policies, premium money and commissions — Kenya</h3>
                     </div>
                     <group>
-                        <group string="Outstanding Premiums (Open Debit Notes)">
-                            <field name="open_debit_total" readonly="1"/>
+                        <group string="This Month">
+                            <field name="receipts_month_total" widget="monetary" string="Collected"/>
+                            <field name="commissions_month_total" widget="monetary" string="Commissions"/>
                         </group>
-                        <group string="Commissions Booked (Total Income)">
-                            <field name="commissions_booked_total" readonly="1"/>
+                        <group string="Premiums">
+                            <field name="open_debit_total" widget="monetary" string="Outstanding"/>
+                            <field name="unallocated_total" widget="monetary" string="Unallocated Receipts"/>
                         </group>
                     </group>
-                    <div class="mt-3" name="quick_actions">
-                        <h4>Start here</h4>
-                        <div class="d-flex flex-wrap gap-2">
-                            <button type="action" name="%(action_broker_client)d" string="1. Client" class="btn btn-secondary"/>
-                            <button type="action" name="%(action_broker_policy)d" string="2. Policy" class="btn btn-secondary"/>
-                            <button type="action" name="%(action_broker_transaction)d" string="3. Transaction" class="btn btn-secondary"/>
-                            <button type="action" name="%(action_broker_receipt)d" string="4. Receipt" class="btn btn-secondary"/>
-                            <button type="action" name="%(action_broker_payment)d" string="5. Payment" class="btn btn-secondary"/>
-                        </div>
-                        <p class="text-muted mt-2">
-                            A maker saves and passes; a <b>different</b> user approves. Documents and
-                            accounting entries are created on approval only.
-                        </p>
-                    </div>
-                    <div class="mt-2" name="menus_hint">
-                        <p class="text-muted">
-                            Everything else is in the top menu:
-                            <b>Underwriting</b> (masters, policy register, transactions),
-                            <b>Accounting</b> (receipts, payments, remittance, commissions),
-                            <b>Reports</b> (statements, production, IRA) and <b>System Admin</b>.
-                        </p>
-                    </div>
+                    <separator string="Latest Transactions"/>
+                    <field name="latest_txn_ids" nolabel="1" readonly="1" options="{'no_open': True}">
+                        <list create="false" edit="false" delete="false" limit="8">
+                            <field name="ref_no"/>
+                            <field name="trans_date"/>
+                            <field name="client_id"/>
+                            <field name="policy_class_id" optional="hide"/>
+                            <field name="due_premium"/>
+                            <field name="state" widget="badge"
+                                   decoration-success="state == 'approved'"
+                                   decoration-info="state == 'passed'"
+                                   decoration-muted="state == 'cancelled'"/>
+                        </list>
+                    </field>
                 </sheet>
             </form>
         </field>
@@ -108,5 +129,4 @@
         <field name="view_mode">form</field>
         <field name="target">current</field>
     </record>
-
 </odoo>

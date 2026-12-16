@@ -62,6 +62,10 @@ class TestReportsSigns(TransactionCase):
         return t
 
     def test_credit_notes_negative_in_lists_and_ira(self):
+        # counters are database-wide: start from 1 so the expected numbers hold
+        self.env["ir.sequence"].search([
+            ("code", "in", ("broker.dn.debit", "broker.dn.credit")),
+        ]).write({"number_next": 1})
         dn = self._approved("debit", 5000)
         cn = self._approved("credit", 1750, ttype="endorsement")
         self.assertRegex(dn.ref_no, r"^DEF/MPC \d+$")
