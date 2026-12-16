@@ -23,8 +23,8 @@ class ResPartnerBroker(models.Model):
         [("retained", "Retained from premium (net remittance)"),
          ("invoiced", "Invoiced to insurer (gross remittance)")],
         string="Commission Settlement", default="retained",
-        help="Retained: commission is deducted when remitting. "
-             "Invoiced: premium is remitted gross and commission is claimed from the insurer.",
+        help="Retained: deducted when remitting. Invoiced: premium remitted gross, "
+             "commission claimed from the insurer.",
     )
     broker_client_type = fields.Selection(
         [("individual", "Individual Client"), ("corporate", "Corporate Client")],

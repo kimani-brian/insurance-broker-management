@@ -109,7 +109,7 @@
                     <field name="latest_txn_ids" nolabel="1" readonly="1" options="{'no_open': True}">
                         <list create="false" edit="false" delete="false" limit="8">
                             <field name="ref_no"/>
-                            <field name="trans_date"/>
+                            <field name="trans_date" string="Date"/>
                             <field name="client_id"/>
                             <field name="policy_class_id" optional="hide"/>
                             <field name="due_premium"/>
