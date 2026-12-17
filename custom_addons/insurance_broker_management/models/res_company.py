@@ -192,4 +192,12 @@ class ResConfigSettingsBrokerAccounting(models.TransientModel):
 
     def action_broker_setup_accounting(self):
         self.env.company._broker_setup_accounting()
-        return True
+        return {
+            "type": "ir.actions.client",
+            "tag": "display_notification",
+            "params": {
+                "message": _("Broker accounting set-up is complete."),
+                "type": "success",
+                "next": {"type": "ir.actions.act_window_close"},
+            },
+        }

@@ -1,6 +1,6 @@
 {
     "name": "Insurance Broker Management",
-    "version": "19.0.1.2.0",
+    "version": "19.0.1.5.0",
     "author": "Mobipine",
     "category": "Insurance/Broker",
     "license": "LGPL-3",

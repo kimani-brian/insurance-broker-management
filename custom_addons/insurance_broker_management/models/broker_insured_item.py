@@ -5,11 +5,9 @@ class BrokerInsuredItem(models.Model):
     _name = "broker.insured.item"
     _description = "Insured Item"
     _order = "item_code desc, id desc"
-    _rec_name = "display_name"
+    _rec_name = "description"
+    _rec_names_search = ["description", "item_code"]
 
-    display_name = fields.Char(
-        compute="_compute_display_name", store=True
-    )
     item_code = fields.Char(
         string="Ref. No.",
         readonly=True,
